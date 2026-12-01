@@ -1,0 +1,658 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nova OS: a Linux-based desktop prototype</title><meta name="description" content="Nova OS is a lightweight Linux-based desktop with a floating taskbar, a Start-style menu, a one-click Privacy Mode and everyday apps built in."><meta property="og:title" content="Nova OS"><meta property="og:description" content="A lightweight Linux-based desktop prototype."><meta property="og:image" content="https://episodely.github.io/nova-os/2-assets-desktop.png"><style>html,body{margin:0;min-height:100%}body{background:#05060b}
+.nv-page { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; position: relative; overflow: hidden; color: #eef0f6; background: radial-gradient(900px 700px at 0% 100%, rgba(255,79,216,.55), transparent 60%), radial-gradient(700px 500px at 100% 0%, rgba(40,120,120,.25), transparent 60%), #05060b; padding: 20px 20px 48px; font-size: 15px; line-height: 1.55; }
+.nv-page * { box-sizing: border-box; }
+.nv-dock { display: flex; align-items: center; gap: 12px; width: fit-content; margin: 0 auto 40px; padding: 8px 18px 8px 10px; border-radius: 18px; background: rgba(28,30,42,.85); border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(8px); }
+.nv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 26px; }
+.nv-grid i { height: 11px; border-radius: 3px; background: #5b8cff; }
+.nv-grid i:nth-child(2) { background: #3fe0c0; } .nv-grid i:nth-child(3) { background: #a06bff; } .nv-grid i:nth-child(4) { background: #5ce0c0; }
+.nv-dock-tag { font-size: 12px; color: #c9cde0; padding: 2px 10px; border-radius: 10px; background: rgba(255,255,255,.08); }
+.nv-hero { max-width: 760px; margin: 0 auto 36px; text-align: center; }
+.nv-eyebrow { margin: 0 0 12px; color: #ff7ae6; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.nv-hero h1 { margin: 0 0 16px; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
+.nv-lead { margin: 0 auto 24px; max-width: 600px; color: #c5c9db; font-size: 16px; }
+.nv-cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 16px; }
+.nv-note { color: #a9aec6; font-size: 13px; }
+.nv-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 26px; border-radius: 24px; font-weight: 600; color: #fff; background: linear-gradient(135deg, #ff4fd8, #8f5bff); }
+.nv-btn.is-soon { background: rgba(255,255,255,.1); color: #d8dbeb; border: 1px dashed rgba(255,255,255,.3); }
+.nv-shot { max-width: 920px; margin: 0 auto 56px; }
+.nv-window { margin: 0; border-radius: 12px; overflow: hidden; background: #14151f; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 60px rgba(255,79,216,.18); }
+.nv-window-bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: #1b1d2a; }
+.nv-window-bar span { width: 10px; height: 10px; border-radius: 50%; background: #444a60; }
+.nv-window-bar b { margin-left: 8px; font-size: 12px; font-weight: 500; color: #a9aec6; }
+.nv-window img { display: block; width: 100%; height: auto; }
+.nv-section { max-width: 920px; margin: 0 auto 56px; }
+.nv-section h2 { margin: 0 0 4px; font-size: 26px; letter-spacing: -.01em; }
+.nv-sub { margin: 0 0 18px; color: #a9aec6; }
+.nv-menu { padding: 18px; border-radius: 20px; background: rgba(24,26,38,.92); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.nv-search { padding: 12px 18px; border-radius: 22px; background: #2a2d3d; color: #8a8fa8; font-size: 14px; margin-bottom: 14px; }
+.nv-tiles { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.nv-tile { padding: 14px; border-radius: 12px; background: rgba(255,255,255,.04); }
+.nv-tile:hover { background: rgba(255,255,255,.09); }
+.nv-tile b { display: block; margin-top: 10px; }
+.nv-tile p { margin: 4px 0 0; color: #b4b9cf; font-size: 14px; }
+.nv-icon { display: block; width: 36px; height: 36px; border-radius: 10px; }
+.nv-two { display: grid; grid-template-columns: 1fr; gap: 20px; }
+.nv-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.nv-chips span { padding: 8px 14px; border-radius: 16px; background: rgba(28,30,42,.9); border: 1px solid rgba(255,255,255,.08); font-size: 14px; }
+.nv-specs { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.nv-specs div { padding: 18px; border-radius: 16px; background: rgba(24,26,38,.92); border: 1px solid rgba(255,255,255,.08); }
+.nv-specs small { color: #ff7ae6; text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
+.nv-specs b { display: block; font-size: 20px; margin: 4px 0 2px; }
+.nv-specs p { margin: 0; color: #b4b9cf; }
+.nv-notice { padding: 18px 20px; border-radius: 16px; background: rgba(255,200,80,.08); border: 1px solid rgba(255,200,80,.35); margin-bottom: 24px; }
+.nv-notice p { margin: 6px 0 0; color: #dcdfee; }
+.nv-steps { margin: 0 0 28px; padding-left: 22px; color: #dcdfee; }
+.nv-steps li { margin: 6px 0; }
+.nv-foot { text-align: center; color: #8a8fa8; font-size: 13px; }
+@media (min-width: 768px) {
+  .nv-page { padding: 28px 40px 64px; }
+  .nv-hero h1 { font-size: 60px; }
+  .nv-tiles { grid-template-columns: repeat(3, 1fr); }
+  .nv-two { grid-template-columns: 1fr 1fr; }
+  .nv-specs { grid-template-columns: repeat(3, 1fr); }
+}
+html{scroll-behavior:smooth}
+.nv-page{padding-bottom:120px}
+.nv-glow{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.nv-glow i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
+.nv-glow i:nth-child(1){width:520px;height:520px;left:-160px;bottom:-120px;background:#ff4fd8;animation:nvA 18s ease-in-out infinite alternate}
+.nv-glow i:nth-child(2){width:420px;height:420px;right:-120px;top:10%;background:#1fa3a3;opacity:.28;animation:nvB 22s ease-in-out infinite alternate}
+.nv-glow i:nth-child(3){width:360px;height:360px;left:35%;top:-120px;background:#8f5bff;opacity:.28;animation:nvC 26s ease-in-out infinite alternate}
+@keyframes nvA{to{transform:translate(120px,-160px) scale(1.2)}}
+@keyframes nvB{to{transform:translate(-140px,160px) scale(1.15)}}
+@keyframes nvC{to{transform:translate(-120px,120px) scale(.9)}}
+.nv-page>*:not(.nv-glow){position:relative;z-index:1}
+.nv-hero h1 em{font-style:normal;background:linear-gradient(90deg,#ff7ae6,#8f5bff,#3fe0c0,#ff7ae6);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nvShine 8s linear infinite}
+@keyframes nvShine{to{background-position:300% 0}}
+.js .nv-rev{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.js .nv-rev.nv-in{opacity:1;transform:none}
+.nv-btn{transition:transform .2s,box-shadow .2s}
+.nv-btn.is-soon{animation:nvPulse 3s ease-in-out infinite}
+@keyframes nvPulse{50%{box-shadow:0 0 0 8px rgba(255,79,216,.12)}}
+.nv-tile{transition:transform .25s,background .25s,box-shadow .25s}
+.nv-tile:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.4),0 0 24px rgba(255,79,216,.15)}
+.nv-icon{transition:transform .3s}
+.nv-tile:hover .nv-icon{transform:rotate(-8deg) scale(1.12)}
+.nv-chips span{transition:transform .2s,background .2s,border-color .2s;cursor:default}
+.nv-chips span:hover{transform:translateY(-3px);background:rgba(255,79,216,.18);border-color:rgba(255,122,230,.5)}
+.nv-specs div{transition:transform .25s,border-color .25s}
+.nv-specs div:hover{transform:translateY(-4px);border-color:rgba(255,122,230,.5)}
+/* gallery */
+.nv-gal{max-width:920px;margin:0 auto 56px}
+.nv-tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 14px}
+.nv-tabs button{font:inherit;color:#c9cde0;background:rgba(28,30,42,.9);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:10px 16px;min-height:44px;cursor:pointer;transition:all .2s}
+.nv-tabs button:hover{border-color:rgba(255,122,230,.5)}
+.nv-tabs button[aria-selected=true]{color:#fff;background:linear-gradient(135deg,#ff4fd8,#8f5bff);border-color:transparent}
+.nv-stack{display:grid;position:relative;transform-style:preserve-3d;transition:transform .15s ease-out}
+.nv-stack img{grid-area:1/1;opacity:0;transform:scale(1.03);transition:opacity .6s,transform .8s}
+.nv-stack img.on{opacity:1;transform:none}
+.nv-cap{text-align:center;color:#a9aec6;font-size:14px;margin:12px 0 0;min-height:22px}
+/* playground */
+.nv-play{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));max-width:680px;margin:0 auto}
+.nv-playcard{font:inherit;text-align:left;color:#eef0f6;background:rgba(28,30,42,.9);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;cursor:pointer;transition:transform .25s,box-shadow .25s,border-color .25s}
+.nv-playcard:hover{transform:translateY(-4px);border-color:rgba(255,122,230,.5);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.nv-playcard i{width:40px;height:40px;border-radius:12px;display:block;margin-bottom:12px}
+.nv-playcard b{display:block;font-size:17px;margin-bottom:6px}
+.nv-playcard p{margin:0;color:#b4b9cf;font-size:14px}
+.nv-playcard code{background:rgba(255,255,255,.08);border-radius:6px;padding:1px 6px;font-size:13px}
+/* windows */
+.nv-win{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;width:min(400px,calc(100vw - 20px));max-height:calc(100vh - 30px);display:flex;flex-direction:column;background:rgba(20,22,34,.97);border:1px solid rgba(255,255,255,.13);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.7);overflow:hidden;animation:nvPop .18s ease-out}
+.nv-win[hidden]{display:none}
+#nv-term{width:min(540px,calc(100vw - 20px))}
+@keyframes nvPop{from{transform:translate(-50%,-46%) scale(.95);opacity:0}}
+.nv-win-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.05);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.nv-win-bar:active{cursor:grabbing}
+.nv-win-dots i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:#3a3d4a}
+.nv-win-dots i:first-child{background:#ff5a5a}
+.nv-win-bar b{font-size:14px;font-weight:600}
+.nv-win-x{margin-left:auto;font:inherit;font-size:18px;line-height:1;color:#c9cde0;background:rgba(255,255,255,.06);border:0;border-radius:8px;width:32px;height:32px;cursor:pointer}
+.nv-win-x:hover{background:rgba(255,90,90,.25);color:#fff}
+.nv-win-body{padding:14px;overflow:auto}
+/* snake */
+.nv-snake-top{display:flex;align-items:center;gap:16px;margin-bottom:10px;color:#c9cde0;font-size:14px}
+.nv-snake-top b{color:#fff}
+#nv-snake-go{margin-left:auto;font:inherit;color:#fff;background:linear-gradient(135deg,#ff4fd8,#8f5bff);border:0;border-radius:12px;padding:9px 18px;min-height:40px;cursor:pointer}
+#nv-canvas{display:block;width:100%;height:auto;border-radius:12px;background:#10121c;touch-action:none}
+.nv-pad{display:none;grid-template-columns:repeat(3,54px);grid-template-areas:". u ." "l d r";gap:6px;justify-content:center;margin-top:10px}
+.nv-pad button{font:inherit;font-size:18px;color:#eef0f6;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;min-height:48px;cursor:pointer}
+.nv-pad button:active{background:rgba(255,122,230,.3)}
+.nv-pad [data-d=up]{grid-area:u}.nv-pad [data-d=left]{grid-area:l}.nv-pad [data-d=down]{grid-area:d}.nv-pad [data-d=right]{grid-area:r}
+@media (hover:none){.nv-pad{display:grid}}
+.nv-snake-hint{text-align:center;color:#8a8fa8;font-size:12px;margin:10px 0 0}
+/* terminal */
+.nv-term-out{height:250px;overflow:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#b8ffce;white-space:pre-wrap;word-break:break-word}
+.nv-term-in{display:flex;align-items:center;gap:8px;margin-top:10px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.nv-term-in span{color:#ff7ae6;white-space:nowrap}
+.nv-term-in input{flex:1;font:inherit;color:#eef0f6;background:transparent;border:0;outline:none;min-width:0}
+/* roadmap */
+.nv-road{max-width:640px;margin:0 auto;padding-left:22px;border-left:2px solid rgba(255,122,230,.35);display:grid;gap:18px}
+.nv-road>div{position:relative}
+.nv-road>div::before{content:"";position:absolute;left:-29px;top:4px;width:12px;height:12px;border-radius:50%;background:#ff4fd8;box-shadow:0 0 12px rgba(255,79,216,.7)}
+.nv-road b{color:#fff}
+.nv-road p{margin:4px 0 0;color:#b4b9cf;font-size:15px}
+/* faq */
+.nv-faq{max-width:720px;margin:0 auto;display:grid;gap:10px}
+.nv-faq details{background:rgba(28,30,42,.9);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:2px 18px}
+.nv-faq summary{cursor:pointer;font-weight:600;padding:14px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nv-faq summary::after{content:"+";color:#ff7ae6;font-size:20px;flex:none;transition:transform .2s}
+.nv-faq details[open] summary::after{transform:rotate(45deg)}
+.nv-faq details p{margin:0 0 14px;color:#b4b9cf;font-size:15px}
+/* taskbar */
+.nv-task{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:20px;background:rgba(24,26,38,.88);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.55);max-width:calc(100vw - 16px)}
+.nv-task button{font:inherit;border:0;background:transparent;color:#eef0f6;cursor:pointer;border-radius:12px;min-width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:transform .2s,background .2s}
+.nv-task button:hover{background:rgba(255,255,255,.1);transform:translateY(-3px)}
+.nv-task .nv-grid{width:24px}
+.nv-ti{width:24px;height:24px;border-radius:50%;display:block}
+.nv-ti.sq{border-radius:6px}
+.nv-sep{width:1px;height:24px;background:rgba(255,255,255,.12);margin:0 4px}
+.nv-clock{font-size:12px;line-height:1.2;text-align:center;padding:0 10px;color:#dcdfee;white-space:nowrap}
+.nv-clock b{display:block;font-size:14px}
+.nv-pwr{color:#ff5a5a}
+.nv-start{position:fixed;left:50%;bottom:76px;z-index:49;width:min(560px,calc(100vw - 20px));transform:translateX(-50%) translateY(18px) scale(.96);transform-origin:50% 100%;opacity:0;pointer-events:none;transition:opacity .22s,transform .28s cubic-bezier(.2,.8,.2,1);padding:16px;border-radius:20px;background:rgba(22,24,36,.96);border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 70px rgba(0,0,0,.65);max-height:calc(100vh - 110px);overflow:auto}
+.nv-start.open{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.nv-start input{width:100%;font:inherit;color:#eef0f6;background:#2a2d3d;border:1px solid transparent;border-radius:22px;padding:12px 18px;outline:none;margin-bottom:12px}
+.nv-start input:focus{border-color:rgba(255,122,230,.6)}
+.nv-apps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.nv-app{font:inherit;color:#eef0f6;background:transparent;border:0;border-radius:12px;padding:12px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;min-height:44px;text-align:center;transition:background .2s,transform .2s}
+.nv-app:hover,.nv-app:focus-visible{background:rgba(255,255,255,.1);transform:translateY(-2px);outline:none}
+.nv-app i{width:34px;height:34px;border-radius:10px;display:block}
+.nv-info{margin:10px 2px 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);color:#b4b9cf;font-size:14px;min-height:42px}
+.nv-info b{color:#fff}
+.nv-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(10px);z-index:80;background:#1b1d2a;border:1px solid rgba(255,122,230,.4);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:calc(100vw - 24px);text-align:center}
+.nv-toast.on{opacity:1;transform:translateX(-50%)}
+.nv-hint{text-align:center;color:#8a8fa8;font-size:13px;margin-top:12px}
+@media (min-width:768px){.nv-apps{grid-template-columns:repeat(5,1fr)}}
+@media (max-width:420px){.nv-task .hide-s{display:none}.nv-clock{padding:0 4px}}
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation:none!important;transition:none!important}
+ .js .nv-rev{opacity:1;transform:none}
+}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#eef0f6}
+a.nv-btn{text-decoration:none;cursor:pointer}
+.nv-btn.is-live{animation:nvPulse 3s ease-in-out infinite}
+.nv-hash{text-align:center;color:#a9aec6;font-size:12px;margin:10px auto 0;max-width:640px}
+.nv-hash code{background:rgba(255,255,255,.07);border-radius:6px;padding:2px 6px;font-size:11px;word-break:break-all}
+.nv-exp{text-align:center;color:#8a8fa8;font-size:13px;margin:8px 0 0}
+
+/* v3 additions */
+.nv-lang{position:fixed;top:14px;inset-inline-end:14px;z-index:60;font:inherit;font-size:14px;font-weight:600;color:#fff;background:rgba(24,26,38,.88);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px;padding:0 16px;min-height:44px;cursor:pointer;transition:border-color .2s}
+.nv-lang:hover{border-color:rgba(255,122,230,.6)}
+.nv-vid{margin:0;border-radius:12px;overflow:hidden;background:#14151f;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(255,79,216,.18)}
+.nv-vid video{display:block;width:100%;height:auto}
+.nv-honest{color:#8a8fa8;font-size:13px;margin:10px 0 0;text-align:center}
+.nv-table{width:100%;border-collapse:separate;border-spacing:0;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:rgba(24,26,38,.92);font-size:15px}
+.nv-table th,.nv-table td{padding:14px 16px;text-align:start;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+.nv-table tr:last-child td{border-bottom:0}
+.nv-table th{color:#ff7ae6;font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;background:rgba(255,255,255,.03)}
+.nv-ok,.nv-no{display:inline-block;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:600;white-space:nowrap}
+.nv-ok{background:rgba(63,224,192,.15);color:#6ff0d4}
+.nv-no{background:rgba(255,200,80,.14);color:#ffd36b}
+.nv-table-wrap{overflow-x:auto}
+.nv-opts{display:grid;gap:16px;grid-template-columns:1fr}
+.nv-opt{padding:20px;border-radius:18px;background:rgba(24,26,38,.92);border:1px solid rgba(255,255,255,.08)}
+.nv-opt h3{margin:0 0 4px;font-size:18px}
+.nv-opt>p{margin:0 0 10px;color:#a9aec6;font-size:14px}
+.nv-opt ol{margin:0;padding-inline-start:22px;color:#dcdfee}
+.nv-opt li{margin:8px 0}
+.nv-opt code,.nv-section code{background:rgba(255,255,255,.08);border-radius:6px;padding:1px 6px;font-size:13px;direction:ltr;unicode-bidi:isolate;word-break:break-all}
+.nv-cmds{margin:14px 0 0;padding:14px 16px;border-radius:12px;background:#0d0f18;border:1px solid rgba(255,255,255,.08);font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#b8ffce;direction:ltr;text-align:left;overflow-x:auto;white-space:pre}
+.nv-cmds small{color:#8a8fa8;font-size:12px}
+.nv-warn{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:rgba(255,200,80,.08);border:1px solid rgba(255,200,80,.35);color:#dcdfee;font-size:14px}
+.nv-log{max-width:640px;margin:0 auto 28px;padding:20px;border-radius:18px;background:rgba(24,26,38,.92);border:1px solid rgba(255,255,255,.08)}
+.nv-log h3{margin:0 0 2px;font-size:18px}
+.nv-log small{color:#ff7ae6}
+.nv-log ul{margin:10px 0 0;padding-inline-start:20px;color:#dcdfee}
+.nv-log li{margin:6px 0}
+.nv-cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.nv-card{display:flex;flex-direction:column;padding:20px;border-radius:18px;background:rgba(28,30,42,.9);border:1px solid rgba(255,255,255,.08);color:#eef0f6;text-decoration:none;transition:transform .25s,border-color .25s,box-shadow .25s}
+.nv-card:hover{transform:translateY(-4px);border-color:rgba(255,122,230,.5);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.nv-card b{font-size:17px;margin-bottom:6px}
+.nv-card p{margin:0;color:#b4b9cf;font-size:14px}
+.nv-card span.go{margin-top:auto;padding-top:12px;color:#ff7ae6;font-size:14px;font-weight:600}
+.nv-vote{margin:18px 0 0;text-align:center}
+.nv-vote a,.nv-ghost{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px;color:#fff;text-decoration:none;font-weight:600;font-size:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+.nv-vote a:hover,.nv-ghost:hover{border-color:rgba(255,122,230,.6)}
+@media(min-width:768px){.nv-opts{grid-template-columns:1fr 1fr}}
+html[dir=rtl] .nv-road{border-left:0;border-right:2px solid rgba(255,122,230,.35);padding-left:0;padding-right:22px}
+html[dir=rtl] .nv-road>div::before{left:auto;right:-29px}
+html[dir=rtl] .nv-faq summary,html[dir=rtl] .nv-hero,html[dir=rtl] .nv-foot{direction:rtl}
+html[dir=rtl] .nv-playcard{text-align:right}
+html[dir=rtl] .nv-hash code{direction:ltr;unicode-bidi:isolate}
+html[lang=ar] body,html[lang=ar] .nv-page{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif}
+html[lang=ar] .nv-eyebrow,html[lang=ar] .nv-specs small,html[lang=ar] .nv-table th{letter-spacing:0;text-transform:none}
+</style></head><body><div class="nv-page">
+<div class="nv-glow" aria-hidden="true"><i></i><i></i><i></i></div>
+<button type="button" class="nv-lang" id="nv-lang" aria-label="Language">العربية</button><nav class="nv-dock" aria-label="Nova OS"><span class="nv-grid"><i></i><i></i><i></i><i></i></span><b>Nova OS</b><span class="nv-dock-tag">Prototype</span></nav>
+<header class="nv-hero"><p class="nv-eyebrow">Linux-based desktop prototype</p><h1>A desktop that <em>feels like home.</em></h1><p class="nv-lead">Nova OS is a lightweight Linux-based desktop with a floating taskbar, a Start-style menu, a one-click Privacy Mode and everyday apps built in.</p><div class="nv-cta" id="download"><a class="nv-btn is-live" href="https://github.com/episodely/nova-os/releases/download/v2/nova-os-win11-v2.iso">Download Nova OS</a><span class="nv-note">1.11 GiB · live session or install · VM-tested</span></div><p class="nv-hash">ISO · 1.11 GiB · SHA-256: <code>3b8016391860bdcf5d0c2ad2c78a5d5e742bd499b8bfecac93aa9eaee31954db</code></p><p class="nv-exp">Direct download from GitHub Releases. A Google Drive mirror may be added later as an optional backup.</p></header>
+<section class="nv-section nv-rev" id="tour"><h2>See it in motion</h2><p class="nv-sub">A 15-second tour of the desktop, the app menu and Writer.</p><figure class="nv-vid"><video controls muted loop playsinline preload="metadata" poster="5-nova-tour-poster.jpg" aria-label="Nova OS tour"><source src="4-nova-tour.mp4" type="video/mp4"></video></figure><p class="nv-honest">Built from real screenshots of Nova OS running in a virtual machine. It is a slideshow with zoom, not a live screen recording.</p></section>
+<section class="nv-gal nv-rev" id="gallery">
+<div class="nv-tabs" role="tablist" aria-label="Screenshots"><button type="button" role="tab" aria-selected="false">Desktop</button><button type="button" role="tab" aria-selected="false">App menu</button><button type="button" role="tab" aria-selected="false">Writer</button></div>
+<figure class="nv-window"><div class="nv-window-bar"><span></span><span></span><span></span><b>Nova OS</b></div><div class="nv-stack"><img src="2-assets-desktop.png" alt="The Nova OS desktop with a floating taskbar" loading="eager"><img src="3-assets-launcher.png" alt="The Nova OS app menu with AI Assistant, Nova Store and Privacy Mode" loading="eager"><img src="4-assets-writer.png" alt="LibreOffice Writer on Nova OS" loading="eager"></div></figure>
+<p class="nv-cap" aria-live="polite"></p>
+<p class="nv-hint">Tip: use the taskbar at the bottom of the page. Tap the grid button to open the Start menu.</p>
+</section>
+<section class="nv-section"><h2 class="nv-rev" style="--d:0s">Play with it</h2><p class="nv-sub nv-rev">A little taste of the desktop, right here on the page.</p><div class="nv-play nv-rev"><button type="button" class="nv-playcard" id="nv-open-snake"><i style="background:#3fe0c0"></i><b>Snake</b><p>The classic, in a little window. Beat your best score.</p></button><button type="button" class="nv-playcard" id="nv-open-term"><i style="background:#4a4e5e"></i><b>Terminal</b><p>A mock shell. Type <code>neofetch</code>, <code>hack</code> or <code>help</code>.</p></button></div></section>
+<section class="nv-section"><h2 class="nv-rev" style="--d:0s">What is inside</h2><p class="nv-sub nv-rev">Hover or tap a card.</p><div class="nv-menu nv-rev"><div class="nv-search">Type here to search apps and settings</div><div class="nv-tiles"><div class="nv-tile nv-rev" style="--d:0.00s"><span class="nv-icon" style="background:#e84a4a"></span><b>Familiar desktop</b><p>A centred floating taskbar and a Start-style app menu. Try the one at the bottom of this page.</p></div><div class="nv-tile nv-rev" style="--d:0.07s"><span class="nv-icon" style="background:#3fae4a"></span><b>Privacy Mode</b><p>One click cuts all network access.</p></div><div class="nv-tile nv-rev" style="--d:0.14s"><span class="nv-icon" style="background:#8e44ad"></span><b>Run Windows programs</b><p>Wine with a Run Windows Program picker. Not every program will work, and real Windows programs have not been tested yet.</p></div><div class="nv-tile nv-rev" style="--d:0.21s"><span class="nv-icon" style="background:#f39c12"></span><b>Nova Store</b><p>Install apps from the built-in store. Verified working in VM tests.</p></div><div class="nv-tile nv-rev" style="--d:0.28s"><span class="nv-icon" style="background:#2e86de"></span><b>AI Assistant</b><p>A button that opens duck.ai. Needs internet.</p></div><div class="nv-tile nv-rev" style="--d:0.35s"><span class="nv-icon" style="background:#16a085"></span><b>Clean image</b><p>No accounts and no personal data inside.</p></div></div></div></section>
+<section class="nv-section"><h2 class="nv-rev">Apps on board</h2><div class="nv-chips"><span class="nv-rev" style="--d:0.00s">LibreOffice Writer</span><span class="nv-rev" style="--d:0.04s">GIMP</span><span class="nv-rev" style="--d:0.08s">Shotcut</span><span class="nv-rev" style="--d:0.12s">Media Player</span><span class="nv-rev" style="--d:0.16s">KeePassXC</span><span class="nv-rev" style="--d:0.20s">Transmission</span><span class="nv-rev" style="--d:0.24s">Firefox</span><span class="nv-rev" style="--d:0.28s">PDF Viewer</span><span class="nv-rev" style="--d:0.32s">Calculator</span><span class="nv-rev" style="--d:0.36s">Geany</span><span class="nv-rev" style="--d:0.40s">Screen Recorder</span><span class="nv-rev" style="--d:0.44s">Files</span></div></section>
+<section class="nv-section nv-specs"><div class="nv-rev"><small>Memory</small><b>2 GB minimum</b><p>4 GB recommended</p></div><div class="nv-rev" style="--d:.1s"><small>Download</small><b>1.11 GiB</b><p>ISO image</p></div><div class="nv-rev" style="--d:.2s"><small>Run it in</small><b>A virtual machine</b><p>BIOS or UEFI boot, tested in a VM</p></div></section>
+<section class="nv-section" id="requirements"><h2 class="nv-rev">Requirements and tested hardware</h2><p class="nv-sub nv-rev">Everything below is what we have actually tried. Nothing is assumed.</p><div class="nv-table-wrap nv-rev"><table class="nv-table"><thead><tr><th>Where</th><th>Result</th><th>What was tested</th></tr></thead><tbody>
+<tr><td>QEMU virtual machine, BIOS boot</td><td><span class="nv-ok">Works</span></td><td>Live boot, install to disk, reboot from disk. 2 GB RAM.</td></tr>
+<tr><td>QEMU virtual machine, UEFI boot</td><td><span class="nv-ok">Works</span></td><td>Live boot, install to disk, reboot from disk.</td></tr>
+<tr><td>VirtualBox, VMware, Hyper-V</td><td><span class="nv-no">Not tested yet</span></td><td>Should behave like other VMs, but we have not checked.</td></tr>
+<tr><td>Real PC or laptop</td><td><span class="nv-no">Not tested yet</span></td><td>Wi-Fi, graphics and sound may behave differently.</td></tr>
+<tr><td>Booting from a USB stick</td><td><span class="nv-no">Not tested yet</span></td><td>Rufus and Ventoy steps below are the usual method, not yet verified with this ISO.</td></tr>
+</tbody></table></div><p class="nv-sub nv-rev" style="margin-top:14px">Memory: 2 GB minimum, 4 GB recommended. Internet is needed only for Nova Store and the AI Assistant button.</p><p class="nv-vote nv-rev"><a href="https://github.com/episodely/nova-os/issues/new?title=Test%20report%3A%20&body=%2A%2AHardware%20or%20VM%20%28model%2C%20or%20VM%20program%20and%20version%29%3A%2A%2A%0A%0A%2A%2ABoot%20mode%20%28BIOS%20or%20UEFI%29%3A%2A%2A%0A%0A%2A%2AHow%20you%20booted%20it%20%28VM%2C%20USB%20with%20Rufus%20or%20Ventoy%29%3A%2A%2A%0A%0A%2A%2AWhat%20worked%3A%2A%2A%0A%0A%2A%2AWhat%20did%20not%20work%3A%2A%2A%0A" target="_blank" rel="noopener">Tried it? Report your result</a></p></section>
+<section class="nv-section" id="install"><h2 class="nv-rev">How to install</h2><p class="nv-sub nv-rev">Start with a virtual machine. It cannot touch your files.</p><div class="nv-opts">
+<div class="nv-opt nv-rev"><h3>Option 1: try it in a virtual machine</h3><p>Safest. Recommended first.</p><ol><li>Download the ISO above and check its SHA-256 (see below).</li><li>Create a new Linux 64-bit VM in VirtualBox, VMware, Hyper-V or QEMU with at least 2 GB of RAM, 4 GB if you can.</li><li>Attach the ISO as the virtual CD/DVD drive and start the VM.</li><li>Pick the live session. Install only if you want it on the virtual disk.</li></ol></div>
+<div class="nv-opt nv-rev"><h3>Option 2: USB stick with Rufus (Windows)</h3><p>Needs a USB stick of 4 GB or more. Everything on it will be erased.</p><ol><li>Download Rufus from rufus.ie and open it.</li><li>Device: your USB stick. Boot selection: Select, then pick the Nova OS ISO.</li><li>Partition scheme: GPT for UEFI computers, MBR for older BIOS ones.</li><li>Click Start. If Rufus asks ISO or DD mode, try ISO mode first and DD mode if it does not boot.</li></ol></div>
+<div class="nv-opt nv-rev"><h3>Option 3: USB stick with Ventoy</h3><p>Install Ventoy once, then just copy ISO files to the stick.</p><ol><li>Install Ventoy to the USB stick from ventoy.net. This erases the stick once.</li><li>Copy <code>nova-os-win11-v2.iso</code> onto the Ventoy partition like a normal file.</li><li>Boot from the stick and choose Nova OS in the Ventoy menu.</li></ol></div>
+<div class="nv-opt nv-rev"><h3>Booting from the stick</h3><p>Same for both USB options.</p><ol><li>Restart the computer and press the boot-menu key straight away. It is often F12, F9, F8, F10 or Esc, depending on the maker.</li><li>Choose the USB stick, with "UEFI" in the name if you wrote it as GPT.</li><li>Choose the live session first. Look around before you install anything.</li></ol></div>
+</div>
+<div class="nv-opt nv-rev" style="margin-top:16px"><h3>Check your download</h3><p>Compare the result with the SHA-256 shown under the download button. If it differs, download the file again.</p><div class="nv-cmds"><small># Windows (PowerShell or Command Prompt)</small>
+certutil -hashfile nova-os-win11-v2.iso SHA256
+<small># Linux</small>
+sha256sum nova-os-win11-v2.iso
+<small># macOS</small>
+shasum -a 256 nova-os-win11-v2.iso</div></div>
+<p class="nv-warn nv-rev"><b>The installer erases the whole disk it installs to.</b> There is no dual boot with Windows and the disk is not encrypted. On a real computer, use the live session and keep your backups.</p></section>
+<section class="nv-section" id="roadmap"><h2 class="nv-rev">Changelog and roadmap</h2><div class="nv-log nv-rev"><h3>Nova OS v2</h3><small>1 December 2026</small><ul><li>Floating taskbar and Start-style menu.</li><li>Privacy Mode: one click cuts all network access.</li><li>Nova Store, with one-click app installs.</li><li>Run Windows Program picker (Wine), unverified with real programs.</li><li>Built-in installer. Live boot, install and reboot tested in VMs with BIOS and UEFI.</li><li>SHA-256 checksum published for the ISO.</li></ul></div><h3 class="nv-rev" style="text-align:center;margin:0 0 14px">Roadmap</h3><div class="nv-road"><div class="nv-rev" style="--d:0.00s"><b>Now</b><p>Installer and Nova Store both work. Live boot, full install and reboot from disk all tested in virtual machines, with BIOS and with UEFI.</p></div><div class="nv-rev" style="--d:0.08s"><b>Next</b><p>Testing on real hardware, plus an optional Google Drive backup mirror of the ISO.</p></div><div class="nv-rev" style="--d:0.16s"><b>Later</b><p>Polish, more apps, and a wider release.</p></div></div><p class="nv-vote nv-rev"><a href="https://github.com/episodely/nova-os/issues?q=is%3Aissue+is%3Aopen+sort%3Areactions-%2B1-desc" target="_blank" rel="noopener">Vote: add a 👍 to the requests you want most</a> <a href="https://github.com/episodely/nova-os/issues/new?title=Feature%20request%3A%20&body=%2A%2AWhat%20would%20you%20like%20Nova%20OS%20to%20do%3F%2A%2A%0A%0A%2A%2AWhy%20would%20it%20help%3F%2A%2A%0A" target="_blank" rel="noopener">Suggest a feature</a></p></section>
+<section class="nv-section nv-rev"><div class="nv-notice"><b>Early prototype</b><p>Nova OS is Linux-based. This build was tested in virtual machines (QEMU): it booted live with BIOS and with UEFI, installed to a disk, rebooted from that disk both ways, and the Nova Store installed a real package. The installer erases the whole disk: there is no dual boot with Windows and the disk is not encrypted. It has not been tested on real hardware, and Windows programs through Wine are unverified. Try the live session first, and install only on a disk with nothing you need.</p></div><ol class="nv-steps"><li>Download the ISO (1.11 GiB).</li><li>Try it in a VM with at least 2 GB of RAM, or write it to a USB stick.</li><li>Boot it for the live session, or run "Install Nova OS" (erases the whole disk).</li></ol><div class="nv-cta"><a class="nv-btn is-live" href="https://github.com/episodely/nova-os/releases/download/v2/nova-os-win11-v2.iso">Download Nova OS</a></div><p class="nv-hash">ISO · 1.11 GiB · SHA-256: <code>3b8016391860bdcf5d0c2ad2c78a5d5e742bd499b8bfecac93aa9eaee31954db</code></p></section>
+<section class="nv-section" id="feedback"><h2 class="nv-rev">Feedback and updates</h2><p class="nv-sub nv-rev">Nova OS is early. Your reports shape what comes next.</p><div class="nv-cards">
+<a class="nv-card nv-rev" href="https://github.com/episodely/nova-os/issues/new?title=Bug%3A%20&body=%2A%2AWhat%20happened%3A%2A%2A%0A%0A%2A%2AWhat%20you%20expected%3A%2A%2A%0A%0A%2A%2AHardware%20or%20VM%3A%2A%2A%0A%0A%2A%2ABoot%20mode%20%28BIOS%20or%20UEFI%29%3A%2A%2A%0A" target="_blank" rel="noopener"><b>Report a problem</b><p>Something broke or looked wrong? Open an issue with a ready-made template. Needs a free GitHub account.</p><span class="go">Open an issue</span></a>
+<a class="nv-card nv-rev" href="https://github.com/episodely/nova-os/issues/new?title=Test%20report%3A%20&body=%2A%2AHardware%20or%20VM%20%28model%2C%20or%20VM%20program%20and%20version%29%3A%2A%2A%0A%0A%2A%2ABoot%20mode%20%28BIOS%20or%20UEFI%29%3A%2A%2A%0A%0A%2A%2AHow%20you%20booted%20it%20%28VM%2C%20USB%20with%20Rufus%20or%20Ventoy%29%3A%2A%2A%0A%0A%2A%2AWhat%20worked%3A%2A%2A%0A%0A%2A%2AWhat%20did%20not%20work%3A%2A%2A%0A" target="_blank" rel="noopener"><b>Share a test result</b><p>Tell us what hardware or VM you tried and whether it worked. This fills the table above.</p><span class="go">Send a result</span></a>
+<a class="nv-card nv-rev" href="https://github.com/episodely/nova-os/releases.atom" target="_blank" rel="noopener"><b>Get new versions</b><p>There is no email list, so we collect no email addresses. Subscribe to the releases feed in any feed reader, or on GitHub choose Watch, Custom, Releases.</p><span class="go">Releases feed</span></a>
+</div></section>
+<section class="nv-section"><h2 class="nv-rev">Questions</h2><div class="nv-faq"><details class="nv-rev" style="--d:0.00s"><summary>Can I install Nova OS on my computer?</summary><p>Yes, the installer is built in. Careful: it erases the whole disk it installs to. There is no dual boot with Windows, and the disk is not encrypted. Try the live session first.</p></details><details class="nv-rev" style="--d:0.06s"><summary>Does it run Windows programs?</summary><p>A Run Windows Program picker (Wine) is built in, but real Windows programs have not been tested yet, so no promises.</p></details><details class="nv-rev" style="--d:0.12s"><summary>Has it run on real hardware?</summary><p>Not yet. All testing so far happened in virtual machines (QEMU), so Wi-Fi and other hardware may behave differently.</p></details><details class="nv-rev" style="--d:0.18s"><summary>How do I check my download?</summary><p>Compare its SHA-256 with the one under the download button. If they match, the file is exactly the tested build.</p></details></div></section>
+<footer class="nv-foot"><p><a href="#tour" style="color:#c9cde0">Tour</a> · <a href="#install" style="color:#c9cde0">Install</a> · <a href="#requirements" style="color:#c9cde0">Requirements</a> · <a href="#roadmap" style="color:#c9cde0">Changelog</a> · <a href="#feedback" style="color:#c9cde0">Feedback</a> · <a href="https://github.com/episodely/nova-os" style="color:#c9cde0">GitHub</a></p>Nova OS · prototype · tested in a VM only</footer>
+</div>
+<div class="nv-start" role="dialog" aria-label="Start menu" aria-hidden="true"><input type="search" placeholder="Type here to search apps" aria-label="Search apps"><div class="nv-apps"></div><div class="nv-info" aria-live="polite"></div></div>
+<div class="nv-toast" role="status"></div>
+<div class="nv-win" id="nv-snake" role="dialog" aria-label="Snake game" hidden>
+<div class="nv-win-bar"><span class="nv-win-dots"><i></i><i></i><i></i></span><b>Snake</b><button type="button" class="nv-win-x" aria-label="Close">&#215;</button></div>
+<div class="nv-win-body"><div class="nv-snake-top"><span>Score <b id="nv-score">0</b></span><span>Best <b id="nv-best">0</b></span><button type="button" id="nv-snake-go">Play</button></div><canvas id="nv-canvas" width="360" height="360"></canvas><div class="nv-pad"><button type="button" data-d="up" aria-label="Up">&#8593;</button><button type="button" data-d="left" aria-label="Left">&#8592;</button><button type="button" data-d="down" aria-label="Down">&#8595;</button><button type="button" data-d="right" aria-label="Right">&#8594;</button></div><p class="nv-snake-hint">Arrow keys, WASD, swipe or the pad to steer.</p></div></div>
+<div class="nv-win" id="nv-term" role="dialog" aria-label="Terminal" hidden>
+<div class="nv-win-bar"><span class="nv-win-dots"><i></i><i></i><i></i></span><b>guest@nova: ~</b><button type="button" class="nv-win-x" aria-label="Close">&#215;</button></div>
+<div class="nv-win-body"><div class="nv-term-out"></div><form class="nv-term-in"><span>guest@nova:~$</span><input type="text" aria-label="Terminal input" autocomplete="off" autocapitalize="off" spellcheck="false"></form></div></div>
+<div class="nv-task" role="toolbar" aria-label="Demo taskbar">
+<button type="button" id="nv-startbtn" aria-label="Start menu" aria-expanded="false"><span class="nv-grid"><i></i><i></i><i></i><i></i></span></button>
+<button type="button" id="nv-search" aria-label="Search apps" class="hide-s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa0b8" stroke-width="2.4"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></button>
+<button type="button" data-say="Firefox is included in Nova OS." aria-label="Firefox"><i class="nv-ti" style="background:#f08a24"></i></button>
+<button type="button" data-say="Files: the file manager." aria-label="Files"><i class="nv-ti sq" style="background:#8a8f9e"></i></button>
+<button type="button" data-say="Terminal is included." aria-label="Terminal"><i class="nv-ti sq" style="background:#3a3d4a"></i></button>
+<button type="button" data-say="Media Player is included." aria-label="Media Player" class="hide-s"><i class="nv-ti" style="background:#8e44ad"></i></button>
+<span class="nv-sep"></span>
+<button type="button" class="nv-pwr" data-say="This is a demo taskbar, there is nothing to shut down." aria-label="Power"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8M6.5 6.5a8 8 0 1 0 11 0"/></svg></button>
+<div class="nv-clock" aria-hidden="true"></div>
+</div><script>window.NV_AR={
+"Prototype":"نسخة تجريبية",
+"Linux-based desktop prototype":"نموذج تجريبي لسطح مكتب مبني على لينكس",
+"A desktop that":"سطح مكتب",
+"feels like home.":"تحس إنه بيتك.",
+"Nova OS is a lightweight Linux-based desktop with a floating taskbar, a Start-style menu, a one-click Privacy Mode and everyday apps built in.":"Nova OS سطح مكتب خفيف مبني على لينكس، فيه شريط مهام عائم، وقائمة ابدأ، ووضع خصوصية بضغطة واحدة، وتطبيقات الاستخدام اليومي جاهزة.",
+"Download Nova OS":"حمّل Nova OS",
+"1.11 GiB · live session or install · VM-tested":"1.11 جيجابايت · تشغيل مباشر أو تثبيت · اتجرب على أجهزة افتراضية",
+"ISO · 1.11 GiB · SHA-256:":"ISO · 1.11 جيجابايت · SHA-256:",
+"Direct download from GitHub Releases. A Google Drive mirror may be added later as an optional backup.":"تحميل مباشر من GitHub Releases. ممكن نضيف نسخة احتياطية على Google Drive بعدين.",
+"See it in motion":"شوفه شغال",
+"A 15-second tour of the desktop, the app menu and Writer.":"جولة 15 ثانية في سطح المكتب وقائمة التطبيقات وبرنامج Writer.",
+"Built from real screenshots of Nova OS running in a virtual machine. It is a slideshow with zoom, not a live screen recording.":"مصنوع من لقطات شاشة حقيقية لـ Nova OS وهو شغال على جهاز افتراضي. هو عرض صور مع تقريب، مش تسجيل شاشة مباشر.",
+"Desktop":"سطح المكتب",
+"App menu":"قائمة التطبيقات",
+"Writer":"Writer",
+"Tip: use the taskbar at the bottom of the page. Tap the grid button to open the Start menu.":"نصيحة: استخدم شريط المهام تحت في الصفحة. اضغط زرار المربعات لفتح قائمة ابدأ.",
+"Play with it":"جرّبه",
+"A little taste of the desktop, right here on the page.":"نبذة صغيرة من سطح المكتب هنا في الصفحة.",
+"Snake":"الثعبان",
+"The classic, in a little window. Beat your best score.":"اللعبة الكلاسيكية في نافذة صغيرة. اكسر رقمك القياسي.",
+"Terminal":"الطرفية",
+"A mock shell. Type":"طرفية تجريبية. اكتب",
+"or":"أو",
+"What is inside":"إيه اللي جواه",
+"Hover or tap a card.":"مرّر أو اضغط على أي بطاقة.",
+"Type here to search apps and settings":"اكتب هنا للبحث في التطبيقات والإعدادات",
+"Familiar desktop":"سطح مكتب مألوف",
+"A centred floating taskbar and a Start-style app menu. Try the one at the bottom of this page.":"شريط مهام عائم في النص وقائمة تطبيقات بشكل ابدأ. جرّب اللي تحت في الصفحة.",
+"Privacy Mode":"وضع الخصوصية",
+"One click cuts all network access.":"ضغطة واحدة بتقطع كل اتصال بالشبكة.",
+"Run Windows programs":"تشغيل برامج ويندوز",
+"Wine with a Run Windows Program picker. Not every program will work, and real Windows programs have not been tested yet.":"Wine مع أداة اختيار لتشغيل برنامج ويندوز. مش كل برنامج هيشتغل، وبرامج ويندوز الحقيقية لسه ماتجربتش.",
+"Nova Store":"متجر Nova",
+"Install apps from the built-in store. Verified working in VM tests.":"ثبّت التطبيقات من المتجر المدمج. اتأكدنا إنه شغال في تجارب الأجهزة الافتراضية.",
+"AI Assistant":"المساعد الذكي",
+"A button that opens duck.ai. Needs internet.":"زرار بيفتح duck.ai. محتاج إنترنت.",
+"Clean image":"نسخة نضيفة",
+"No accounts and no personal data inside.":"مفيش حسابات ولا بيانات شخصية جوه.",
+"Apps on board":"التطبيقات الموجودة",
+"Media Player":"مشغل الوسائط",
+"PDF Viewer":"عارض PDF",
+"Calculator":"الآلة الحاسبة",
+"Screen Recorder":"مسجل الشاشة",
+"Files":"الملفات",
+"Memory":"الذاكرة",
+"2 GB minimum":"2 جيجابايت كحد أدنى",
+"4 GB recommended":"4 جيجابايت مُفضّل",
+"Download":"التحميل",
+"1.11 GiB":"1.11 جيجابايت",
+"ISO image":"ملف ISO",
+"Run it in":"شغّله على",
+"A virtual machine":"جهاز افتراضي",
+"BIOS or UEFI boot, tested in a VM":"إقلاع BIOS أو UEFI، اتجرب على جهاز افتراضي",
+"Requirements and tested hardware":"المتطلبات والأجهزة المُجرَّبة",
+"Everything below is what we have actually tried. Nothing is assumed.":"كل اللي تحت اتجرب فعلاً. مفيش حاجة مفترضة.",
+"Where":"فين",
+"Result":"النتيجة",
+"What was tested":"اتجرب إيه",
+"QEMU virtual machine, BIOS boot":"جهاز افتراضي QEMU، إقلاع BIOS",
+"Works":"شغال",
+"Live boot, install to disk, reboot from disk. 2 GB RAM.":"تشغيل مباشر، تثبيت على القرص، وإعادة تشغيل من القرص. ذاكرة 2 جيجا.",
+"QEMU virtual machine, UEFI boot":"جهاز افتراضي QEMU، إقلاع UEFI",
+"Live boot, install to disk, reboot from disk.":"تشغيل مباشر، تثبيت على القرص، وإعادة تشغيل من القرص.",
+"VirtualBox, VMware, Hyper-V":"VirtualBox وVMware وHyper-V",
+"Not tested yet":"لسه ماتجربش",
+"Should behave like other VMs, but we have not checked.":"المفروض يشتغل زي باقي الأجهزة الافتراضية، بس ماتأكدناش.",
+"Real PC or laptop":"كمبيوتر أو لابتوب حقيقي",
+"Wi-Fi, graphics and sound may behave differently.":"الواي فاي والرسوميات والصوت ممكن يتصرفوا بشكل مختلف.",
+"Booting from a USB stick":"الإقلاع من فلاشة USB",
+"Rufus and Ventoy steps below are the usual method, not yet verified with this ISO.":"خطوات Rufus وVentoy تحت هي الطريقة المعتادة، لكن لسه ماتجربتش مع الـ ISO ده.",
+"Memory: 2 GB minimum, 4 GB recommended. Internet is needed only for Nova Store and the AI Assistant button.":"الذاكرة: 2 جيجا كحد أدنى و4 جيجا مُفضّل. الإنترنت مطلوب بس لمتجر Nova وزرار المساعد الذكي.",
+"Tried it? Report your result":"جربته؟ ابعت نتيجتك",
+"How to install":"طريقة التثبيت",
+"Start with a virtual machine. It cannot touch your files.":"ابدأ بجهاز افتراضي. مش هيلمس ملفاتك.",
+"Option 1: try it in a virtual machine":"الطريقة 1: جرّبه على جهاز افتراضي",
+"Safest. Recommended first.":"الأكثر أماناً. ابدأ بيها.",
+"Download the ISO above and check its SHA-256 (see below).":"حمّل ملف الـ ISO من فوق وتأكد من SHA-256 بتاعه (تحت).",
+"Create a new Linux 64-bit VM in VirtualBox, VMware, Hyper-V or QEMU with at least 2 GB of RAM, 4 GB if you can.":"اعمل جهاز افتراضي جديد لينكس 64 بت في VirtualBox أو VMware أو Hyper-V أو QEMU بذاكرة 2 جيجا على الأقل، و4 لو تقدر.",
+"Attach the ISO as the virtual CD/DVD drive and start the VM.":"وصّل الـ ISO كأنه قرص CD/DVD وشغّل الجهاز الافتراضي.",
+"Pick the live session. Install only if you want it on the virtual disk.":"اختار التشغيل المباشر. ثبّت بس لو عايزه على القرص الافتراضي.",
+"Option 2: USB stick with Rufus (Windows)":"الطريقة 2: فلاشة USB بـ Rufus (ويندوز)",
+"Needs a USB stick of 4 GB or more. Everything on it will be erased.":"محتاج فلاشة 4 جيجا أو أكتر. كل اللي عليها هيتمسح.",
+"Download Rufus from rufus.ie and open it.":"حمّل Rufus من rufus.ie وافتحه.",
+"Device: your USB stick. Boot selection: Select, then pick the Nova OS ISO.":"Device: الفلاشة بتاعتك. Boot selection: اضغط Select واختار ملف Nova OS ISO.",
+"Partition scheme: GPT for UEFI computers, MBR for older BIOS ones.":"Partition scheme: اختار GPT للأجهزة UEFI، وMBR للأجهزة الأقدم BIOS.",
+"Click Start. If Rufus asks ISO or DD mode, try ISO mode first and DD mode if it does not boot.":"اضغط Start. لو Rufus سألك ISO ولا DD، جرّب ISO الأول، ولو ماقامش جرّب DD.",
+"Option 3: USB stick with Ventoy":"الطريقة 3: فلاشة USB بـ Ventoy",
+"Install Ventoy once, then just copy ISO files to the stick.":"ثبّت Ventoy مرة واحدة، وبعدها انسخ ملفات ISO على الفلاشة عادي.",
+"Install Ventoy to the USB stick from ventoy.net. This erases the stick once.":"ثبّت Ventoy على الفلاشة من ventoy.net. ده بيمسح الفلاشة مرة واحدة.",
+"Copy":"انسخ",
+"onto the Ventoy partition like a normal file.":"على قسم Ventoy زي أي ملف عادي.",
+"Boot from the stick and choose Nova OS in the Ventoy menu.":"اقلع من الفلاشة واختار Nova OS من قائمة Ventoy.",
+"Booting from the stick":"الإقلاع من الفلاشة",
+"Same for both USB options.":"نفس الخطوات للطريقتين.",
+"Restart the computer and press the boot-menu key straight away. It is often F12, F9, F8, F10 or Esc, depending on the maker.":"أعد تشغيل الجهاز واضغط زرار قائمة الإقلاع فوراً. غالباً F12 أو F9 أو F8 أو F10 أو Esc حسب الشركة.",
+"Choose the USB stick, with \"UEFI\" in the name if you wrote it as GPT.":"اختار الفلاشة، واختار اللي فيه كلمة \"UEFI\" لو كتبتها بنظام GPT.",
+"Choose the live session first. Look around before you install anything.":"اختار التشغيل المباشر الأول. اتفرج قبل ما تثبّت أي حاجة.",
+"Check your download":"اتأكد من التحميل",
+"Compare the result with the SHA-256 shown under the download button. If it differs, download the file again.":"قارن النتيجة بـ SHA-256 المكتوب تحت زرار التحميل. لو مختلف، حمّل الملف تاني.",
+"# Windows (PowerShell or Command Prompt)":"# Windows (PowerShell or Command Prompt)",
+"The installer erases the whole disk it installs to.":"برنامج التثبيت بيمسح القرص كله اللي بيتثبّت عليه.",
+"There is no dual boot with Windows and the disk is not encrypted. On a real computer, use the live session and keep your backups.":"مفيش تشغيل مزدوج مع ويندوز والقرص مش مشفّر. على كمبيوتر حقيقي، استخدم التشغيل المباشر واحتفظ بنسخ احتياطية.",
+"Changelog and roadmap":"سجل التحديثات وخريطة الطريق",
+"1 December 2026":"1 ديسمبر 2026",
+"Floating taskbar and Start-style menu.":"شريط مهام عائم وقائمة بشكل ابدأ.",
+"Privacy Mode: one click cuts all network access.":"وضع الخصوصية: ضغطة واحدة بتقطع كل اتصال بالشبكة.",
+"Nova Store, with one-click app installs.":"متجر Nova، بتثبيت التطبيقات بضغطة واحدة.",
+"Run Windows Program picker (Wine), unverified with real programs.":"أداة تشغيل برامج ويندوز (Wine)، لسه ماتجربتش مع برامج حقيقية.",
+"Built-in installer. Live boot, install and reboot tested in VMs with BIOS and UEFI.":"برنامج تثبيت مدمج. التشغيل المباشر والتثبيت وإعادة التشغيل اتجربوا على أجهزة افتراضية BIOS وUEFI.",
+"SHA-256 checksum published for the ISO.":"نشرنا بصمة SHA-256 لملف الـ ISO.",
+"Roadmap":"خريطة الطريق",
+"Now":"دلوقتي",
+"Installer and Nova Store both work. Live boot, full install and reboot from disk all tested in virtual machines, with BIOS and with UEFI.":"برنامج التثبيت ومتجر Nova شغالين. التشغيل المباشر والتثبيت الكامل وإعادة التشغيل من القرص اتجربوا كلهم على أجهزة افتراضية BIOS وUEFI.",
+"Next":"الجاي",
+"Testing on real hardware, plus an optional Google Drive backup mirror of the ISO.":"تجربة على أجهزة حقيقية، ونسخة احتياطية اختيارية من الـ ISO على Google Drive.",
+"Later":"بعدين",
+"Polish, more apps, and a wider release.":"تحسينات، وتطبيقات أكتر، وإصدار أوسع.",
+"Vote: add a 👍 to the requests you want most":"صوّت: حط 👍 على الطلبات اللي عايزها أكتر",
+"Suggest a feature":"اقترح ميزة",
+"Early prototype":"نموذج تجريبي مبكر",
+"Nova OS is Linux-based. This build was tested in virtual machines (QEMU): it booted live with BIOS and with UEFI, installed to a disk, rebooted from that disk both ways, and the Nova Store installed a real package. The installer erases the whole disk: there is no dual boot with Windows and the disk is not encrypted. It has not been tested on real hardware, and Windows programs through Wine are unverified. Try the live session first, and install only on a disk with nothing you need.":"Nova OS مبني على لينكس. النسخة دي اتجربت على أجهزة افتراضية (QEMU): اشتغلت مباشرة بـ BIOS وUEFI، واتثبتت على قرص، واتعمل لها إعادة تشغيل من القرص بالطريقتين، ومتجر Nova ثبّت حزمة حقيقية. برنامج التثبيت بيمسح القرص كله: مفيش تشغيل مزدوج مع ويندوز والقرص مش مشفّر. لسه ماتجربتش على أجهزة حقيقية، وبرامج ويندوز عن طريق Wine غير مؤكدة. جرّب التشغيل المباشر الأول، وثبّت بس على قرص مفيهوش حاجة محتاجها.",
+"Download the ISO (1.11 GiB).":"حمّل ملف الـ ISO (1.11 جيجابايت).",
+"Try it in a VM with at least 2 GB of RAM, or write it to a USB stick.":"جرّبه على جهاز افتراضي بذاكرة 2 جيجا على الأقل، أو اكتبه على فلاشة USB.",
+"Boot it for the live session, or run \"Install Nova OS\" (erases the whole disk).":"اقلع للتشغيل المباشر، أو شغّل \"Install Nova OS\" (بيمسح القرص كله).",
+"Feedback and updates":"الملاحظات والتحديثات",
+"Nova OS is early. Your reports shape what comes next.":"Nova OS لسه في البداية. بلاغاتك هي اللي بتحدد الخطوة الجاية.",
+"Report a problem":"بلّغ عن مشكلة",
+"Something broke or looked wrong? Open an issue with a ready-made template. Needs a free GitHub account.":"في حاجة باظت أو شكلها غلط؟ افتح بلاغ بنموذج جاهز. محتاج حساب GitHub مجاني.",
+"Open an issue":"افتح بلاغ",
+"Share a test result":"شارك نتيجة تجربة",
+"Tell us what hardware or VM you tried and whether it worked. This fills the table above.":"قولنا جربته على أي جهاز أو جهاز افتراضي وهل اشتغل. ده اللي بيملا الجدول اللي فوق.",
+"Send a result":"ابعت نتيجة",
+"Get new versions":"استلم الإصدارات الجديدة",
+"There is no email list, so we collect no email addresses. Subscribe to the releases feed in any feed reader, or on GitHub choose Watch, Custom, Releases.":"مفيش قائمة بريدية، فمابنجمعش إيميلات. اشترك في خلاصة الإصدارات في أي قارئ خلاصات، أو من GitHub اختار Watch ثم Custom ثم Releases.",
+"Releases feed":"خلاصة الإصدارات",
+"Questions":"أسئلة",
+"Can I install Nova OS on my computer?":"أقدر أثبّت Nova OS على جهازي؟",
+"Yes, the installer is built in. Careful: it erases the whole disk it installs to. There is no dual boot with Windows, and the disk is not encrypted. Try the live session first.":"أيوه، برنامج التثبيت مدمج. خد بالك: بيمسح القرص كله اللي بيتثبّت عليه. مفيش تشغيل مزدوج مع ويندوز والقرص مش مشفّر. جرّب التشغيل المباشر الأول.",
+"Does it run Windows programs?":"بيشغّل برامج ويندوز؟",
+"A Run Windows Program picker (Wine) is built in, but real Windows programs have not been tested yet, so no promises.":"فيه أداة لتشغيل برامج ويندوز (Wine)، بس برامج ويندوز الحقيقية لسه ماتجربتش، فمفيش وعود.",
+"Has it run on real hardware?":"اشتغل على جهاز حقيقي؟",
+"Not yet. All testing so far happened in virtual machines (QEMU), so Wi-Fi and other hardware may behave differently.":"لسه. كل التجارب لحد دلوقتي كانت على أجهزة افتراضية (QEMU)، فالواي فاي وباقي العتاد ممكن يتصرفوا بشكل مختلف.",
+"How do I check my download?":"إزاي أتأكد من الملف اللي حمّلته؟",
+"Compare its SHA-256 with the one under the download button. If they match, the file is exactly the tested build.":"قارن SHA-256 بتاعه باللي تحت زرار التحميل. لو متطابقين يبقى الملف هو النسخة اللي اتجربت بالظبط.",
+"Tour":"جولة",
+"Install":"التثبيت",
+"Requirements":"المتطلبات",
+"Changelog":"التحديثات",
+"Feedback":"ملاحظات",
+"Nova OS · prototype · tested in a VM only":"Nova OS · نموذج تجريبي · اتجرب على جهاز افتراضي بس",
+"Score":"النتيجة",
+"Best":"الأفضل",
+"Play":"العب",
+"Arrow keys, WASD, swipe or the pad to steer.":"استخدم الأسهم أو WASD أو السحب أو الأزرار للتحكم.",
+"Restart":"إعادة",
+"The desktop: floating taskbar, Files, Firefox and Terminal.":"سطح المكتب: شريط مهام عائم، والملفات وفايرفوكس والطرفية.",
+"The app menu: AI Assistant, Nova Store, Privacy Mode, Run Windows Program and more.":"قائمة التطبيقات: المساعد الذكي ومتجر Nova ووضع الخصوصية وتشغيل برامج ويندوز وغيرها.",
+"LibreOffice Writer, opened on the Nova OS desktop.":"LibreOffice Writer مفتوح على سطح مكتب Nova OS.",
+"Tap an app to read about it.":"اضغط على أي تطبيق عشان تقرأ عنه.",
+"Type here to search apps":"اكتب هنا للبحث في التطبيقات",
+"A button that opens duck.ai in the browser. Needs internet.":"زرار بيفتح duck.ai في المتصفح. محتاج إنترنت.",
+"The Firefox web browser.":"متصفح فايرفوكس.",
+"An offline password manager.":"مدير كلمات مرور بيشتغل من غير إنترنت.",
+"One-click app installs from the built-in store. Needs internet. Verified in VM tests.":"تثبيت تطبيقات بضغطة واحدة من المتجر المدمج. محتاج إنترنت. اتأكدنا منه في تجارب الأجهزة الافتراضية.",
+"A simple calculator.":"آلة حاسبة بسيطة.",
+"A small, fast text and code editor.":"محرر نصوص وأكواد صغير وسريع.",
+"Plays audio and video files.":"بيشغّل ملفات الصوت والفيديو.",
+"Opens PDF documents.":"بيفتح ملفات PDF.",
+"A file picker that runs Windows programs through Wine. Not every program will work, and none has been verified yet.":"أداة اختيار ملف بتشغّل برامج ويندوز عن طريق Wine. مش كل برنامج هيشتغل، ومفيش برنامج اتأكدنا منه لسه.",
+"The file manager.":"مدير الملفات.",
+"GIMP, for editing images.":"GIMP لتعديل الصور.",
+"Network connection settings.":"إعدادات الاتصال بالشبكة.",
+"A photo viewer.":"عارض صور.",
+"Records your screen.":"بيسجل الشاشة.",
+"A tiny game built into this page. Go on, one round.":"لعبة صغيرة جوه الصفحة. جرّب دور.",
+"A mock shell on this page. Try typing neofetch.":"طرفية تجريبية في الصفحة. جرّب اكتب neofetch.",
+"Firefox is included in Nova OS.":"فايرفوكس موجود في Nova OS.",
+"Files: the file manager.":"الملفات: مدير الملفات.",
+"Terminal is included.":"الطرفية موجودة.",
+"Media Player is included.":"مشغل الوسائط موجود.",
+"This is a demo taskbar, there is nothing to shut down.":"ده شريط مهام تجريبي، مفيش حاجة تتطفي.",
+"Language":"اللغة"
+}
+;window.NV_LANG="en";window.NV_T=function(s){return window.NV_LANG==="ar"&&window.NV_AR[s]||s};</script><script>(function(){
+var D=document,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+D.documentElement.classList.add('js');
+function $(s,r){return (r||D).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||D).querySelectorAll(s))}
+/* reveals */
+var rev=$$('.nv-rev');
+if('IntersectionObserver' in window&&!rm){
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('nv-in');io.unobserve(e.target)}})},{threshold:.1});
+ rev.forEach(function(e){io.observe(e)});
+}else{rev.forEach(function(e){e.classList.add('nv-in')})}
+/* gallery */
+var tabs=$$('.nv-tabs button'),imgs=$$('.nv-stack img'),cap=$('.nv-cap'),cur=0,auto=!rm,timer;
+var caps=['The desktop: floating taskbar, Files, Firefox and Terminal.','The app menu: AI Assistant, Nova Store, Privacy Mode, Run Windows Program and more.','LibreOffice Writer, opened on the Nova OS desktop.'];
+function show(i,user){
+ cur=(i+tabs.length)%tabs.length;
+ tabs.forEach(function(t,k){t.setAttribute('aria-selected',k===cur);t.tabIndex=k===cur?0:-1});
+ imgs.forEach(function(m,k){m.classList.toggle('on',k===cur)});
+ cap.textContent=NV_T(caps[cur]);
+ if(user){auto=false;clearInterval(timer)}
+}
+tabs.forEach(function(t,k){
+ t.addEventListener('click',function(){show(k,true)});
+ t.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'){show(cur+1,true);tabs[cur].focus()}
+  if(e.key==='ArrowLeft'){show(cur-1,true);tabs[cur].focus()}
+ });
+});
+show(0);
+if(auto){timer=setInterval(function(){if(auto)show(cur+1)},5000)}
+/* tilt */
+var stack=$('.nv-stack');
+if(stack&&!rm&&matchMedia('(hover:hover)').matches){
+ var shot=stack.parentNode;
+ shot.addEventListener('pointermove',function(e){var r=shot.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;shot.style.transform='perspective(1100px) rotateY('+(x*5)+'deg) rotateX('+(-y*4)+'deg)'});
+ shot.addEventListener('pointerleave',function(){shot.style.transform=''});
+ shot.style.transition='transform .2s ease-out';
+}
+/* clock */
+var ck=$('.nv-clock');
+function tick(){var d=new Date();ck.innerHTML='<b>'+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</b>'+d.toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'})}
+tick();setInterval(tick,20000);
+/* start menu */
+var apps=[
+['AI Assistant','#e84a4a','A button that opens duck.ai in the browser. Needs internet.'],
+['Firefox','#f08a24','The Firefox web browser.'],
+['KeePassXC','#3fae4a','An offline password manager.'],
+['Nova Store','#2e86de','One-click app installs from the built-in store. Needs internet. Verified in VM tests.'],
+['Privacy Mode','#2fa866','One click cuts all network access.'],
+['Calculator','#6b7285','A simple calculator.'],
+['Geany','#d9a521','A small, fast text and code editor.'],
+['Media Player','#8e44ad','Plays audio and video files.'],
+['PDF Viewer','#d64545','Opens PDF documents.'],
+['Run Windows Program','#a3283a','A file picker that runs Windows programs through Wine. Not every program will work, and none has been verified yet.'],
+['Files','#8a8f9e','The file manager.'],
+['Image Editor','#7a5a3a','GIMP, for editing images.'],
+['Network','#7d8493','Network connection settings.'],
+['Photos','#1f9e8e','A photo viewer.'],
+['Screen Recorder','#e0444e','Records your screen.'],
+['Snake','#3fe0c0','A tiny game built into this page. Go on, one round.','snake'],
+['Terminal','#4a4e5e','A mock shell on this page. Try typing neofetch.','term']
+];
+var menu=$('.nv-start'),grid=$('.nv-apps'),info=$('.nv-info'),q=$('.nv-start input'),startBtn=$('#nv-startbtn'),toast=$('.nv-toast'),tt;
+var def='Tap an app to read about it.';
+grid.innerHTML=apps.map(function(a,i){return '<button type="button" class="nv-app" data-i="'+i+'"><i style="background:'+a[1]+'"></i>'+a[0]+'</button>'}).join('');
+info.textContent=NV_T(def);
+function say(t){clearTimeout(tt);toast.textContent=NV_T(t);toast.classList.add('on');tt=setTimeout(function(){toast.classList.remove('on')},2600)}
+/* windows */
+var swin=$('#nv-snake'),twin=$('#nv-term');
+function wcloseAll(){swin.hidden=true;twin.hidden=true}
+function wopen(w){open(false);w.hidden=false}
+function open(v){menu.classList.toggle('open',v);startBtn.setAttribute('aria-expanded',v);menu.setAttribute('aria-hidden',!v);if(v){wcloseAll();info.textContent=NV_T(def);if(matchMedia('(hover:hover)').matches)q.focus()}else{q.value='';filter()}}
+function filter(){var s=q.value.toLowerCase();$$('.nv-app').forEach(function(b){b.style.display=apps[b.dataset.i][0].toLowerCase().indexOf(s)>-1?'':'none'})}
+function drag(win){
+ var bar=win.querySelector('.nv-win-bar');
+ bar.addEventListener('pointerdown',function(e){
+  if(e.target.closest('.nv-win-x'))return;
+  var r=win.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;
+  win.style.left=r.left+'px';win.style.top=r.top+'px';win.style.transform='none';
+  function mv(e2){win.style.left=Math.min(innerWidth-60,Math.max(60-r.width,e2.clientX-dx))+'px';win.style.top=Math.min(innerHeight-60,Math.max(0,e2.clientY-dy))+'px'}
+  function up(){removeEventListener('pointermove',mv);removeEventListener('pointerup',up)}
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);
+ });
+}
+drag(swin);drag(twin);
+$$('.nv-win-x').forEach(function(b){b.addEventListener('click',function(){b.closest('.nv-win').hidden=true})});
+$('#nv-open-snake').addEventListener('click',function(){wopen(swin);$('#nv-snake-go').focus()});
+$('#nv-open-term').addEventListener('click',function(){wopen(twin);$('#nv-term input').focus()});
+/* snake */
+var cv=$('#nv-canvas'),cx=cv.getContext('2d'),N=18,S=cv.width/N,sn,dir,nd,food,score=0,best=+(localStorage.getItem('nv-best')||0),loop=null;
+var sc=$('#nv-score'),bs=$('#nv-best'),goBtn=$('#nv-snake-go');
+bs.textContent=best;
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.fill()}
+function place(){var p;do{p=[Math.floor(Math.random()*N),Math.floor(Math.random()*N)]}while(sn.some(function(s){return s[0]===p[0]&&s[1]===p[1]}));return p}
+function draw(){
+ cx.fillStyle='#10121c';cx.fillRect(0,0,cv.width,cv.height);
+ cx.fillStyle='#ff4fd8';cx.beginPath();cx.arc(food[0]*S+S/2,food[1]*S+S/2,S/2.6,0,7);cx.fill();
+ sn.forEach(function(p,i){cx.fillStyle=i?'#3fe0c0':'#8f5bff';rr(p[0]*S+1.5,p[1]*S+1.5,S-3,S-3,6)});
+}
+function overlay(t1,t2){cx.fillStyle='rgba(10,11,18,.74)';cx.fillRect(0,0,cv.width,cv.height);cx.textAlign='center';cx.fillStyle='#fff';cx.font='bold 26px system-ui,sans-serif';cx.fillText(t1,cv.width/2,cv.height/2-8);cx.fillStyle='#c9cde0';cx.font='15px system-ui,sans-serif';cx.fillText(t2,cv.width/2,cv.height/2+18)}
+function step(){
+ dir=nd;
+ var h=[sn[0][0]+dir[0],sn[0][1]+dir[1]];
+ if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||sn.some(function(p){return p[0]===h[0]&&p[1]===h[1]})){
+  clearInterval(loop);loop=null;overlay('Game over','Tap Play to go again');return;
+ }
+ sn.unshift(h);
+ if(h[0]===food[0]&&h[1]===food[1]){score+=10;sc.textContent=score;food=place();if(score>best){best=score;try{localStorage.setItem('nv-best',best)}catch(x){}bs.textContent=best}}
+ else sn.pop();
+ draw();
+}
+function start(){
+ sn=[[9,9],[8,9],[7,9]];dir=[1,0];nd=[1,0];score=0;sc.textContent='0';food=place();
+ clearInterval(loop);loop=setInterval(step,120);goBtn.textContent=NV_T('Restart');draw();
+}
+sn=[[9,9],[8,9],[7,9]];food=[13,9];draw();overlay('Snake','Tap Play to start');
+goBtn.addEventListener('click',start);
+function steer(x,y){if(!loop)return;if(x&&dir[0]!==-x)nd=[x,0];else if(y&&dir[1]!==-y)nd=[0,y]}
+$$('.nv-pad button').forEach(function(b){b.addEventListener('click',function(){var d=b.dataset.d;steer(d==='right'?1:d==='left'?-1:0,d==='down'?1:d==='up'?-1:0)})});
+var sw=null;
+cv.addEventListener('pointerdown',function(e){sw=[e.clientX,e.clientY]});
+cv.addEventListener('pointerup',function(e){if(!sw)return;var dx=e.clientX-sw[0],dy=e.clientY-sw[1];sw=null;if(Math.abs(dx)<24&&Math.abs(dy)<24)return;if(Math.abs(dx)>Math.abs(dy))steer(dx>0?1:-1,0);else steer(0,dy>0?1:-1)});
+D.addEventListener('keydown',function(e){
+ if(swin.hidden)return;
+ var k=e.key,m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[k];
+ if(m){e.preventDefault();steer(m[0],m[1])}
+});
+/* terminal */
+var tout=$('#nv-term .nv-term-out'),tform=$('#nv-term form'),tin=$('#nv-term input');
+function tprint(t){tout.appendChild(D.createTextNode(t+'\n'));tout.scrollTop=tout.scrollHeight}
+var cmds={
+ help:function(){tprint('Commands: help  about  neofetch  snake  hack  date  whoami  clear  exit')},
+ about:function(){tprint('Nova OS is a Linux-based desktop prototype. This shell is a demo on the web page; the real Terminal app ships inside the OS.')},
+ neofetch:function(){tprint('guest@nova-os\n--------------\nOS: Nova OS prototype (Linux-based)\nShell: nvsh 0.1 (page demo)\nDE: Nova Desktop\nTaskbar: floating, centred\nPrivacy Mode: one click, no network\nUptime: since you opened this tab')},
+ date:function(){tprint(new Date().toString())},
+ whoami:function(){tprint('guest')},
+ snake:function(){tprint('Opening Snake...');wopen(swin)},
+ hack:function(){['Scanning for mainframes...','Bypassing the firewall (not really)...','Access granted. Just kidding, this is a demo page.'].forEach(function(x,i){setTimeout(function(){tprint(x)},400*(i+1))})},
+ clear:function(){tout.textContent=''},
+ exit:function(){twin.hidden=true}
+};
+tprint('Nova OS demo shell. Type help.');
+tform.addEventListener('submit',function(e){
+ e.preventDefault();var v=tin.value.trim().toLowerCase();tin.value='';if(!v)return;
+ tprint('guest@nova:~$ '+v);
+ (cmds[v]||function(){tprint(v+': command not found. Try help.')})();
+});
+$('#nv-term .nv-win-body').addEventListener('click',function(e){if(!e.target.closest('.nv-win-bar'))tin.focus()});
+/* menu wiring */
+startBtn.addEventListener('click',function(e){e.stopPropagation();open(!menu.classList.contains('open'))});
+q.addEventListener('input',filter);
+grid.addEventListener('click',function(e){
+ var b=e.target.closest('.nv-app');if(!b)return;var a=apps[b.dataset.i];
+ if(a[3]==='snake'){wopen(swin);return}
+ if(a[3]==='term'){wopen(twin);tin.focus();return}
+ info.innerHTML='<b>'+a[0]+'</b>. '+NV_T(a[2]);
+});
+D.addEventListener('click',function(e){if(menu.classList.contains('open')&&!menu.contains(e.target))open(false)});
+D.addEventListener('keydown',function(e){if(e.key==='Escape'){open(false);wcloseAll()}});
+$$('.nv-task [data-say]').forEach(function(b){b.addEventListener('click',function(){open(false);say(b.dataset.say)})});
+var sb=$('#nv-search');sb&&sb.addEventListener('click',function(e){e.stopPropagation();open(true);q.focus()});
+D.addEventListener('nvlang',function(){show(cur);info.textContent=NV_T(def)});
+})();
+</script><script>(function(){
+var D=document,AR=window.NV_AR,btn=D.getElementById('nv-lang'),nodes=[];
+var w=D.createTreeWalker(D.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|CODE|TEXTAREA)$/.test(p.tagName)||p.closest('.nv-cmds')||p.closest('.nv-term-out'))return NodeFilter.FILTER_REJECT;return n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+while(w.nextNode())nodes.push([w.currentNode,w.currentNode.nodeValue]);
+var ph=D.querySelector('.nv-start input'),phEn=ph.placeholder;
+function set(l){
+ window.NV_LANG=l;
+ nodes.forEach(function(x){
+  var o=x[1],t=o.trim(),a=AR[t];
+  x[0].nodeValue=(l==='ar'&&a)?o.replace(t,a):o;
+ });
+ ph.placeholder=l==='ar'?AR['Type here to search apps']:phEn;
+ var h=D.documentElement;h.lang=l;h.dir=l==='ar'?'rtl':'ltr';
+ btn.textContent=l==='ar'?'English':'العربية';
+ btn.setAttribute('aria-label',l==='ar'?'Switch to English':'التبديل إلى العربية');
+ try{localStorage.setItem('nv-lang',l)}catch(e){}
+ D.dispatchEvent(new Event('nvlang'));
+}
+btn.addEventListener('click',function(){set(window.NV_LANG==='ar'?'en':'ar')});
+var s=null;try{s=localStorage.getItem('nv-lang')}catch(e){}
+var start=s||((navigator.language||'').slice(0,2)==='ar'?'ar':'en');
+btn.textContent='العربية';
+if(start==='ar')set('ar');
+})();
+</script></body></html>
