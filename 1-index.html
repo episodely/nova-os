@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nova OS: a Linux-based desktop prototype</title><meta name="description" content="Nova OS is a lightweight Linux-based desktop with a floating taskbar, a Start-style menu, a one-click Privacy Mode and everyday apps built in."><meta property="og:title" content="Nova OS"><meta property="og:description" content="A lightweight Linux-based desktop prototype."><meta property="og:image" content="assets-desktop.png"><style>html,body{margin:0;min-height:100%}body{background:#05060b}
+.nv-page { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; position: relative; overflow: hidden; color: #eef0f6; background: radial-gradient(900px 700px at 0% 100%, rgba(255,79,216,.55), transparent 60%), radial-gradient(700px 500px at 100% 0%, rgba(40,120,120,.25), transparent 60%), #05060b; padding: 20px 20px 48px; font-size: 15px; line-height: 1.55; }
+.nv-page * { box-sizing: border-box; }
+.nv-dock { display: flex; align-items: center; gap: 12px; width: fit-content; margin: 0 auto 40px; padding: 8px 18px 8px 10px; border-radius: 18px; background: rgba(28,30,42,.85); border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(8px); }
+.nv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 26px; }
+.nv-grid i { height: 11px; border-radius: 3px; background: #5b8cff; }
+.nv-grid i:nth-child(2) { background: #3fe0c0; } .nv-grid i:nth-child(3) { background: #a06bff; } .nv-grid i:nth-child(4) { background: #5ce0c0; }
+.nv-dock-tag { font-size: 12px; color: #c9cde0; padding: 2px 10px; border-radius: 10px; background: rgba(255,255,255,.08); }
+.nv-hero { max-width: 760px; margin: 0 auto 36px; text-align: center; }
+.nv-eyebrow { margin: 0 0 12px; color: #ff7ae6; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.nv-hero h1 { margin: 0 0 16px; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
+.nv-lead { margin: 0 auto 24px; max-width: 600px; color: #c5c9db; font-size: 16px; }
+.nv-cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 16px; }
+.nv-note { color: #a9aec6; font-size: 13px; }
+.nv-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 26px; border-radius: 24px; font-weight: 600; color: #fff; background: linear-gradient(135deg, #ff4fd8, #8f5bff); }
+.nv-btn.is-soon { background: rgba(255,255,255,.1); color: #d8dbeb; border: 1px dashed rgba(255,255,255,.3); }
+.nv-shot { max-width: 920px; margin: 0 auto 56px; }
+.nv-window { margin: 0; border-radius: 12px; overflow: hidden; background: #14151f; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 60px rgba(255,79,216,.18); }
+.nv-window-bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: #1b1d2a; }
+.nv-window-bar span { width: 10px; height: 10px; border-radius: 50%; background: #444a60; }
+.nv-window-bar b { margin-left: 8px; font-size: 12px; font-weight: 500; color: #a9aec6; }
+.nv-window img { display: block; width: 100%; height: auto; }
+.nv-section { max-width: 920px; margin: 0 auto 56px; }
+.nv-section h2 { margin: 0 0 4px; font-size: 26px; letter-spacing: -.01em; }
+.nv-sub { margin: 0 0 18px; color: #a9aec6; }
+.nv-menu { padding: 18px; border-radius: 20px; background: rgba(24,26,38,.92); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.nv-search { padding: 12px 18px; border-radius: 22px; background: #2a2d3d; color: #8a8fa8; font-size: 14px; margin-bottom: 14px; }
+.nv-tiles { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.nv-tile { padding: 14px; border-radius: 12px; background: rgba(255,255,255,.04); }
+.nv-tile:hover { background: rgba(255,255,255,.09); }
+.nv-tile b { display: block; margin-top: 10px; }
+.nv-tile p { margin: 4px 0 0; color: #b4b9cf; font-size: 14px; }
+.nv-icon { display: block; width: 36px; height: 36px; border-radius: 10px; }
+.nv-two { display: grid; grid-template-columns: 1fr; gap: 20px; }
+.nv-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.nv-chips span { padding: 8px 14px; border-radius: 16px; background: rgba(28,30,42,.9); border: 1px solid rgba(255,255,255,.08); font-size: 14px; }
+.nv-specs { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.nv-specs div { padding: 18px; border-radius: 16px; background: rgba(24,26,38,.92); border: 1px solid rgba(255,255,255,.08); }
+.nv-specs small { color: #ff7ae6; text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
+.nv-specs b { display: block; font-size: 20px; margin: 4px 0 2px; }
+.nv-specs p { margin: 0; color: #b4b9cf; }
+.nv-notice { padding: 18px 20px; border-radius: 16px; background: rgba(255,200,80,.08); border: 1px solid rgba(255,200,80,.35); margin-bottom: 24px; }
+.nv-notice p { margin: 6px 0 0; color: #dcdfee; }
+.nv-steps { margin: 0 0 28px; padding-left: 22px; color: #dcdfee; }
+.nv-steps li { margin: 6px 0; }
+.nv-foot { text-align: center; color: #8a8fa8; font-size: 13px; }
+@media (min-width: 768px) {
+  .nv-page { padding: 28px 40px 64px; }
+  .nv-hero h1 { font-size: 60px; }
+  .nv-tiles { grid-template-columns: repeat(3, 1fr); }
+  .nv-two { grid-template-columns: 1fr 1fr; }
+  .nv-specs { grid-template-columns: repeat(3, 1fr); }
+}
+</style></head><body><div class="nv-page">
+<nav class="nv-dock"><span class="nv-grid"><i></i><i></i><i></i><i></i></span><b>Nova OS</b><span class="nv-dock-tag">Prototype</span></nav>
+<header class="nv-hero"><p class="nv-eyebrow">Linux-based desktop prototype</p><h1>A desktop that feels like home.</h1><p class="nv-lead">Nova OS is a lightweight Linux-based desktop with a floating taskbar, a Start-style menu, a one-click Privacy Mode and everyday apps built in.</p><div class="nv-cta" id="download"><span class="nv-btn is-soon" role="button" aria-disabled="true">Download link coming soon</span><span class="nv-note">ISO · 1.09 GiB · for VirtualBox and other VMs</span></div></header>
+<section class="nv-shot"><figure class="nv-window"><div class="nv-window-bar"><span></span><span></span><span></span><b>Desktop</b></div><img src="assets-desktop.png" alt="The Nova OS desktop with a floating taskbar"></figure></section>
+<section class="nv-section"><h2>Start menu</h2><p class="nv-sub">What is inside.</p><div class="nv-menu"><div class="nv-search">Type here to search apps and settings</div><div class="nv-tiles"><div class="nv-tile"><span class="nv-icon" style="background:#e84a4a"></span><b>Familiar desktop</b><p>A centred floating taskbar and a Start-style app menu.</p></div><div class="nv-tile"><span class="nv-icon" style="background:#3fae4a"></span><b>Privacy Mode</b><p>One click cuts all network access.</p></div><div class="nv-tile"><span class="nv-icon" style="background:#8e44ad"></span><b>Run Windows programs</b><p>Wine with a Run Windows Program picker. Not every program will work.</p></div><div class="nv-tile"><span class="nv-icon" style="background:#f39c12"></span><b>Nova Store</b><p>One-click Android (apk) installs. Needs internet.</p></div><div class="nv-tile"><span class="nv-icon" style="background:#2e86de"></span><b>AI Assistant</b><p>A button that opens duck.ai. Needs internet.</p></div><div class="nv-tile"><span class="nv-icon" style="background:#16a085"></span><b>Clean image</b><p>No accounts and no personal data inside.</p></div></div></div></section>
+<section class="nv-section nv-two"><figure class="nv-window"><div class="nv-window-bar"><span></span><span></span><span></span><b>App menu</b></div><img src="assets-launcher.png" alt="The Nova OS app menu"></figure><figure class="nv-window"><div class="nv-window-bar"><span></span><span></span><span></span><b>LibreOffice Writer</b></div><img src="assets-writer.png" alt="LibreOffice Writer on Nova OS"></figure></section>
+<section class="nv-section"><h2>Apps on board</h2><div class="nv-chips"><span>LibreOffice Writer</span><span>GIMP</span><span>Shotcut</span><span>Media Player</span><span>KeePassXC</span><span>Transmission</span><span>Firefox</span><span>PDF Viewer</span><span>Calculator</span><span>Geany</span><span>Screen Recorder</span><span>Files</span></div></section>
+<section class="nv-section nv-specs"><div><small>Memory</small><b>2 GB minimum</b><p>4 GB recommended</p></div><div><small>Download</small><b>1.09 GiB</b><p>ISO image</p></div><div><small>Run it in</small><b>A virtual machine</b><p>BIOS boot</p></div></section>
+<section class="nv-section"><div class="nv-notice"><b>Early prototype</b><p>Nova OS is Linux-based and has been boot-tested in a virtual machine only (QEMU, BIOS, 2 GB RAM). It has not been tested on real hardware or with UEFI boot, and Nova Store installs and Windows programs through Wine are unverified. Try it in a VM, not on a computer you rely on.</p></div><ol class="nv-steps"><li>Download the ISO.</li><li>Create a VirtualBox machine with at least 2 GB of RAM.</li><li>Attach the ISO as the optical disc and start it.</li></ol><div class="nv-cta"><span class="nv-btn is-soon" role="button" aria-disabled="true">Download link coming soon</span></div></section>
+<footer class="nv-foot">Nova OS · prototype · tested in a VM only</footer></div></body></html>
