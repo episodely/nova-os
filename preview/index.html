@@ -1,0 +1,2777 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova OS — Lightweight Linux Desktop Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME VARIABLES
+       ========================================================================== */
+    :root {
+      --bg-primary: #07090f;
+      --bg-elevated: #0d111c;
+      --bg-surface: rgba(17, 23, 39, 0.72);
+      --bg-surface-hover: rgba(25, 34, 56, 0.88);
+      --text-primary: #f3f6fc;
+      --text-secondary: #a4b0c6;
+      --text-muted: #6e7b94;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(139, 92, 246, 0.35);
+
+      --accent-violet: #8b5cf6;
+      --accent-indigo: #6366f1;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #22d3ee;
+      --gradient-primary: linear-gradient(135deg, #8b5cf6 0%, #6366f1 50%, #3b82f6 100%);
+      --gradient-glow: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.22), rgba(59, 130, 246, 0.10) 45%, transparent 72%);
+
+      --status-ok-bg: rgba(16, 185, 129, 0.14);
+      --status-ok-text: #34d399;
+      --status-ok-border: rgba(16, 185, 129, 0.32);
+
+      --status-warn-bg: rgba(245, 158, 11, 0.14);
+      --status-warn-text: #fbbf24;
+      --status-warn-border: rgba(245, 158, 11, 0.32);
+
+      --status-muted-bg: rgba(148, 163, 184, 0.12);
+      --status-muted-text: #cbd5e1;
+      --status-muted-border: rgba(148, 163, 184, 0.25);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-ar: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --radius-full: 9999px;
+
+      --shadow-glass: 0 12px 36px -8px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+      --shadow-glow: 0 10px 30px -6px rgba(99, 102, 241, 0.45);
+      --container-max: 1180px;
+      --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-smooth: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[lang="ar"] {
+      --font-sans: var(--font-ar);
+    }
+
+    /* ==========================================================================
+       RESET & BASE STYLES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle ambient background gradients */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(139, 92, 246, 0.18), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 88% 28%, rgba(59, 130, 246, 0.12), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 12% 65%, rgba(99, 102, 241, 0.09), transparent 65%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: 1.25rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding-inline: 2rem;
+      }
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Typography helpers */
+    .gradient-text {
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 720px;
+      margin-inline: auto;
+      margin-bottom: 3rem;
+    }
+
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #c4b5fd;
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      margin-bottom: 0.9rem;
+    }
+
+    html[lang="ar"] .section-eyebrow {
+      letter-spacing: 0;
+      text-transform: none;
+      font-size: 0.85rem;
+    }
+
+    .section-title {
+      margin: 0 0 0.85rem;
+      font-size: clamp(1.75rem, 3.6vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    html[lang="ar"] .section-title {
+      letter-spacing: 0;
+      line-height: 1.32;
+    }
+
+    .section-subtitle {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 1.02rem;
+      line-height: 1.65;
+    }
+
+    section {
+      padding-block: 4.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (min-width: 768px) {
+      section {
+        padding-block: 5.5rem;
+      }
+    }
+
+    /* ==========================================================================
+       GLASS CARDS & BUTTONS
+       ========================================================================== */
+    .glass-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(139, 92, 246, 0.32);
+      background: var(--bg-surface-hover);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.82rem 1.45rem;
+      min-height: 44px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.96rem;
+      line-height: 1.2;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--gradient-primary);
+      color: #ffffff;
+      box-shadow: var(--shadow-glow);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px -6px rgba(99, 102, 241, 0.62);
+    }
+
+    .btn-secondary {
+      background: rgba(17, 23, 39, 0.82);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      border-color: rgba(139, 92, 246, 0.45);
+      background: rgba(30, 41, 68, 0.9);
+    }
+
+    .btn-sm {
+      padding: 0.55rem 0.95rem;
+      min-height: 38px;
+      font-size: 0.85rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* ==========================================================================
+       STICKY HEADER & MOBILE DRAWER
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 9, 15, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 1rem;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    html[lang="ar"] .brand-logo {
+      letter-spacing: 0;
+    }
+
+    .brand-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.18rem 0.5rem;
+      border-radius: var(--radius-full);
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #c4b5fd;
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 1.35rem;
+    }
+
+    .desktop-nav a {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color var(--transition-fast);
+      padding-block: 0.35rem;
+    }
+
+    .desktop-nav a:hover {
+      color: var(--text-primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.8rem;
+      min-height: 38px;
+      border-radius: var(--radius-md);
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #ede9fe;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .lang-toggle:hover {
+      background: rgba(139, 92, 246, 0.25);
+      border-color: rgba(139, 92, 246, 0.6);
+      transform: translateY(-1px);
+    }
+
+    .hamburger-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .hamburger-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    @media (min-width: 960px) {
+      .desktop-nav {
+        display: flex;
+      }
+      .hamburger-btn {
+        display: none;
+      }
+    }
+
+    .mobile-menu {
+      display: none;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(10, 14, 24, 0.96);
+      backdrop-filter: blur(20px);
+      padding: 1rem 1.25rem 1.5rem;
+    }
+
+    .mobile-menu.is-open {
+      display: block;
+      animation: fadeSlideDown 0.2s ease-out;
+    }
+
+    @keyframes fadeSlideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .mobile-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .mobile-nav-list a {
+      display: block;
+      padding: 0.75rem 0.85rem;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-size: 0.98rem;
+    }
+
+    .mobile-nav-list a:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       HERO SECTION & CSS-DRAWN MOCK DESKTOP
+       ========================================================================== */
+    .hero-section {
+      padding-top: 2.5rem;
+      padding-bottom: 4rem;
+    }
+
+    @media (min-width: 768px) {
+      .hero-section {
+        padding-top: 3.75rem;
+        padding-bottom: 5rem;
+      }
+    }
+
+    .prototype-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-full);
+      background: rgba(245, 158, 11, 0.11);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      color: #fcd34d;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 1.35rem;
+      line-height: 1.4;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    @media (min-width: 1024px) {
+      .hero-grid {
+        grid-template-columns: 1.02fr 1.18fr;
+        gap: 2.5rem;
+      }
+    }
+
+    .hero-title {
+      margin: 0 0 1.1rem;
+      font-size: clamp(2.15rem, 4.8vw, 3.45rem);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+    }
+
+    html[lang="ar"] .hero-title {
+      letter-spacing: 0;
+      line-height: 1.26;
+    }
+
+    .hero-desc {
+      margin: 0 0 1.75rem;
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      max-width: 580px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .hero-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    /* CSS-Drawn Mock Desktop */
+    .desktop-frame {
+      position: relative;
+      border-radius: var(--radius-xl);
+      background: #090c14;
+      border: 1px solid rgba(139, 92, 246, 0.34);
+      box-shadow:
+        0 24px 60px -12px rgba(0, 0, 0, 0.78),
+        0 0 0 1px rgba(255, 255, 255, 0.04),
+        0 0 50px -15px rgba(99, 102, 241, 0.35);
+      overflow: hidden;
+      min-height: 390px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 640px) {
+      .desktop-frame {
+        min-height: 430px;
+      }
+    }
+
+    /* Mock wallpaper with CSS shapes */
+    .mock-wallpaper {
+      position: relative;
+      flex: 1;
+      padding: 1rem 1rem 4.6rem;
+      background:
+        radial-gradient(circle at 22% 24%, rgba(139, 92, 246, 0.35), transparent 46%),
+        radial-gradient(circle at 82% 72%, rgba(59, 130, 246, 0.32), transparent 50%),
+        linear-gradient(155deg, #0b1020 0%, #111830 55%, #090d1a 100%);
+      overflow: hidden;
+    }
+
+    .mock-wallpaper::before {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      top: -60px;
+      inset-inline-end: -50px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(34, 211, 238, 0.08));
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .mock-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.9rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .mock-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-weight: 500;
+    }
+
+    .mock-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    .desktop-frame.is-privacy-on .mock-status-dot {
+      background: #f87171;
+      box-shadow: 0 0 8px #f87171;
+    }
+
+    .desktop-frame.is-privacy-on .mock-wallpaper {
+      background:
+        radial-gradient(circle at 22% 24%, rgba(239, 68, 68, 0.16), transparent 46%),
+        radial-gradient(circle at 82% 72%, rgba(99, 102, 241, 0.18), transparent 50%),
+        linear-gradient(155deg, #0c0e18 0%, #131627 60%, #090b12 100%);
+    }
+
+    /* Mock application window inside desktop */
+    .mock-window {
+      position: relative;
+      z-index: 2;
+      border-radius: var(--radius-md);
+      background: rgba(15, 21, 38, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .mock-window-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 0.75rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .mock-window-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .mock-window-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.35);
+    }
+
+    .mock-window-dots span:nth-child(1) { background: #f87171; }
+    .mock-window-dots span:nth-child(2) { background: #fbbf24; }
+    .mock-window-dots span:nth-child(3) { background: #34d399; }
+
+    .mock-window-body {
+      padding: 0.8rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.7rem;
+      font-size: 0.78rem;
+    }
+
+    @media (min-width: 540px) {
+      .mock-window-body {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+    }
+
+    .mock-pane {
+      padding: 0.65rem 0.75rem;
+      border-radius: var(--radius-sm);
+      background: rgba(9, 13, 24, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .mock-pane-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #c4b5fd;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mock-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-top: 0.45rem;
+    }
+
+    .mock-line {
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(148, 163, 184, 0.18);
+    }
+
+    .mock-line.w-80 { width: 80%; }
+    .mock-line.w-60 { width: 60%; background: rgba(139, 92, 246, 0.32); }
+    .mock-line.w-90 { width: 90%; }
+
+    /* Start-style popup menu inside mock desktop */
+    .mock-start-menu {
+      position: absolute;
+      bottom: 4.1rem;
+      inset-inline-start: 0.85rem;
+      width: min(260px, calc(100% - 1.7rem));
+      z-index: 15;
+      background: rgba(15, 20, 36, 0.96);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      border-radius: var(--radius-md);
+      padding: 0.65rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      display: none;
+    }
+
+    .mock-start-menu.is-open {
+      display: block;
+      animation: fadeSlideUp 0.16s ease-out;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .start-menu-header {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 0.15rem 0.4rem 0.45rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      margin-bottom: 0.35rem;
+    }
+
+    .start-menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.4rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      color: var(--text-primary);
+    }
+
+    .start-menu-item:hover {
+      background: rgba(139, 92, 246, 0.18);
+    }
+
+    .start-menu-tag {
+      font-size: 0.66rem;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+    }
+
+    /* Floating Taskbar */
+    .mock-taskbar {
+      position: absolute;
+      bottom: 0.65rem;
+      inset-inline: 0.75rem;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.4rem 0.6rem;
+      border-radius: var(--radius-md);
+      background: rgba(13, 18, 32, 0.88);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .taskbar-group {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .taskbar-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.32rem 0.55rem;
+      min-height: 32px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid transparent;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .taskbar-btn:hover {
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .taskbar-btn.start-btn {
+      background: var(--gradient-primary);
+      color: #ffffff;
+    }
+
+    .taskbar-btn.privacy-btn.is-active {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fca5a5;
+    }
+
+    .taskbar-btn.ai-btn {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+    }
+
+    .taskbar-btn.ai-btn.is-blocked {
+      opacity: 0.55;
+      border-color: rgba(248, 113, 113, 0.4);
+      color: #fca5a5;
+    }
+
+    .mock-caption-note {
+      margin-top: 0.65rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       FEATURES GRID
+       ========================================================================== */
+    .features-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .features-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .feature-card {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      color: #c4b5fd;
+      flex-shrink: 0;
+    }
+
+    .feature-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .feature-desc {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      line-height: 1.62;
+    }
+
+    /* ==========================================================================
+       FULL VS LITE COMPARISON
+       ========================================================================== */
+    .editions-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 860px) {
+      .editions-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .edition-card {
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .edition-card.is-featured {
+      border-color: rgba(139, 92, 246, 0.45);
+      box-shadow:
+        var(--shadow-glass),
+        0 0 40px -14px rgba(139, 92, 246, 0.35);
+    }
+
+    .edition-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .edition-name {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .edition-size {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 0.3rem 0.7rem;
+      border-radius: var(--radius-full);
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.32);
+      color: #93c5fd;
+      white-space: nowrap;
+    }
+
+    .edition-specs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.65rem;
+      margin: 1.15rem 0;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      background: rgba(7, 9, 15, 0.55);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.9rem;
+    }
+
+    .spec-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .spec-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    html[lang="ar"] .spec-label {
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 0.82rem;
+    }
+
+    .spec-value {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .edition-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+    }
+
+    .edition-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+    }
+
+    .check-icon {
+      color: #34d399;
+      flex-shrink: 0;
+      margin-top: 0.18rem;
+    }
+
+    .sha-box {
+      margin-top: 1rem;
+      padding: 0.75rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: rgba(7, 9, 15, 0.75);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .sha-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .sha-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #c4b5fd;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+    }
+
+    .copy-btn:hover {
+      background: rgba(139, 92, 246, 0.25);
+    }
+
+    .sha-code {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      word-break: break-all;
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       APPS ON BOARD GRID
+       ========================================================================== */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    @media (min-width: 640px) {
+      .apps-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .apps-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .app-tile {
+      padding: 1.1rem 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .app-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.18));
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      color: #ddd6fe;
+      flex-shrink: 0;
+    }
+
+    .app-name {
+      font-weight: 600;
+      font-size: 0.94rem;
+      line-height: 1.3;
+    }
+
+    .app-cat {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 0.12rem;
+    }
+
+    /* ==========================================================================
+       HONEST TESTING TABLE
+       ========================================================================== */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-glass);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: start;
+      min-width: 620px;
+    }
+
+    html[lang="ar"] table {
+      text-align: right;
+    }
+
+    th, td {
+      padding: 1rem 1.15rem;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+      font-size: 0.92rem;
+    }
+
+    th {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      background: rgba(9, 13, 24, 0.65);
+    }
+
+    html[lang="ar"] th {
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 0.88rem;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-works {
+      background: var(--status-ok-bg);
+      color: var(--status-ok-text);
+      border: 1px solid var(--status-ok-border);
+    }
+
+    .status-untested {
+      background: var(--status-muted-bg);
+      color: var(--status-muted-text);
+      border: 1px solid var(--status-muted-border);
+    }
+
+    .status-partial {
+      background: var(--status-warn-bg);
+      color: var(--status-warn-text);
+      border: 1px solid var(--status-warn-border);
+    }
+
+    /* ==========================================================================
+       REQUIREMENTS SECTION
+       ========================================================================== */
+    .req-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    @media (min-width: 600px) {
+      .req-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .req-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .req-card {
+      padding: 1.4rem;
+    }
+
+    .req-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #a5b4fc;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.45rem;
+    }
+
+    html[lang="ar"] .req-label {
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 0.85rem;
+    }
+
+    .req-value {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .req-note {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       FAQ ACCORDION
+       ========================================================================== */
+    .faq-list {
+      max-width: 820px;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .faq-item {
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .faq-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.1rem 1.25rem;
+      text-align: start;
+      font-weight: 600;
+      font-size: 0.98rem;
+      color: var(--text-primary);
+      background: transparent;
+      transition: background-color var(--transition-fast);
+    }
+
+    html[lang="ar"] .faq-trigger {
+      text-align: right;
+    }
+
+    .faq-trigger:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .faq-chevron {
+      flex-shrink: 0;
+      color: var(--text-secondary);
+      transition: transform var(--transition-fast);
+    }
+
+    .faq-item.is-open .faq-chevron {
+      transform: rotate(180deg);
+      color: #c4b5fd;
+    }
+
+    .faq-panel {
+      display: none;
+      padding: 0 1.25rem 1.15rem;
+      color: var(--text-secondary);
+      font-size: 0.93rem;
+      line-height: 1.65;
+      border-top: 1px solid rgba(148, 163, 184, 0.08);
+      padding-top: 0.85rem;
+    }
+
+    .faq-item.is-open .faq-panel {
+      display: block;
+    }
+
+    /* ==========================================================================
+       FINAL CTA & FOOTER
+       ========================================================================== */
+    .final-cta-card {
+      padding: 2.25rem 1.5rem;
+      text-align: center;
+      border-radius: var(--radius-xl);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.22), transparent 65%),
+        var(--bg-surface);
+      border: 1px solid rgba(139, 92, 246, 0.34);
+      box-shadow: var(--shadow-glass);
+    }
+
+    @media (min-width: 768px) {
+      .final-cta-card {
+        padding: 3rem 2.5rem;
+      }
+    }
+
+    .final-cta-card h2 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.65rem, 3.2vw, 2.25rem);
+      font-weight: 800;
+    }
+
+    .final-cta-card p {
+      margin: 0 auto 1.65rem;
+      max-width: 620px;
+      color: var(--text-secondary);
+    }
+
+    .cta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-block: 2.25rem;
+      background: rgba(6, 8, 13, 0.85);
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: center;
+      text-align: center;
+    }
+
+    @media (min-width: 768px) {
+      .footer-inner {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: start;
+      }
+      html[lang="ar"] .footer-inner {
+        text-align: right;
+      }
+    }
+
+    .footer-note {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links a:hover {
+      color: var(--text-primary);
+    }
+
+    /* Toast feedback */
+    .toast-banner {
+      position: fixed;
+      bottom: 1.25rem;
+      inset-inline-end: 1.25rem;
+      z-index: 200;
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast-banner.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  
+    /* Overflow and RTL fixes */
+    html, body { overflow-x: hidden; max-width: 100%; }
+    [class*="grid"] > *, .glass-card, .edition-card { min-width: 0; }
+    .sha-code, code { overflow-wrap: anywhere; word-break: break-all; }
+    h1, h2, h3, p, li, span { overflow-wrap: anywhere; }
+    .ambient-bg { width: 100%; max-width: 100vw; }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-logo" aria-label="Nova OS Home">
+        <!-- Inline SVG Logo Mark -->
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="novaLogoGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8b5cf6" />
+              <stop offset="55%" stop-color="#6366f1" />
+              <stop offset="100%" stop-color="#3b82f6" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="24" height="24" rx="7" fill="url(#novaLogoGrad)" />
+          <path d="M9 19V9L19 19V9" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Nova OS</span>
+        <span class="brand-badge" data-i18n="header.prototypeBadge">Prototype</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <a href="#features" data-i18n="nav.features">Features</a>
+        <a href="#editions" data-i18n="nav.editions">Full vs Lite</a>
+        <a href="#apps" data-i18n="nav.apps">Apps</a>
+        <a href="#testing" data-i18n="nav.testing">Tested Status</a>
+        <a href="#requirements" data-i18n="nav.requirements">Requirements</a>
+        <a href="#faq" data-i18n="nav.faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="langToggle" class="lang-toggle" aria-label="Switch language to Arabic">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M2 12h20" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+          <span id="langToggleLabel">العربية</span>
+        </button>
+
+        <button type="button" id="hamburgerBtn" class="hamburger-btn" aria-expanded="false" aria-controls="mobileMenu" aria-label="Toggle navigation menu">
+          <svg id="hamburgerIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="mobile-menu">
+      <div class="mobile-nav-list">
+        <a href="#features" class="mobile-link" data-i18n="nav.features">Features</a>
+        <a href="#editions" class="mobile-link" data-i18n="nav.editions">Full vs Lite</a>
+        <a href="#apps" class="mobile-link" data-i18n="nav.apps">Apps</a>
+        <a href="#testing" class="mobile-link" data-i18n="nav.testing">Tested Status</a>
+        <a href="#requirements" class="mobile-link" data-i18n="nav.requirements">Requirements</a>
+        <a href="#faq" class="mobile-link" data-i18n="nav.faq">FAQ</a>
+      </div>
+      <a href="https://episodely.github.io/nova-os/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width: 100%;" data-i18n="cta.download">
+        Download
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="prototype-banner" role="status">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <span data-i18n="hero.prototypeNotice">Prototype — tested in virtual machines only.</span>
+        </div>
+
+        <div class="hero-grid">
+          <div>
+            <h1 class="hero-title">
+              <span data-i18n="hero.titlePrefix">A lightweight Linux desktop</span>
+              <span class="gradient-text" data-i18n="hero.titleHighlight"> built for clarity &amp; control.</span>
+            </h1>
+
+            <p class="hero-desc" data-i18n="hero.subtitle">
+              Nova OS is a lightweight Linux-based desktop operating system prototype featuring a floating taskbar, a Start-style menu, one-click Privacy Mode that cuts all network access, and everyday apps built in.
+            </p>
+
+            <div class="hero-ctas">
+              <a href="https://episodely.github.io/nova-os/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span data-i18n="cta.download">Download</span>
+              </a>
+
+              <a href="#testing" class="btn btn-secondary">
+                <span data-i18n="cta.seeTested">See what is tested</span>
+              </a>
+            </div>
+
+            <div class="hero-meta-pills">
+              <span class="hero-meta-pill" data-i18n="hero.pillFull">Full: 1.11 GiB</span>
+              <span class="hero-meta-pill" data-i18n="hero.pillLite">Lite: 0.70 GiB</span>
+              <span class="hero-meta-pill" data-i18n="hero.pillClean">Clean image · No accounts</span>
+            </div>
+          </div>
+
+          <!-- CSS-Drawn Mock Desktop with Floating Taskbar -->
+          <div>
+            <div id="mockDesktop" class="desktop-frame" aria-label="Interactive CSS mock desktop preview of Nova OS">
+              <div class="mock-wallpaper">
+                <div class="mock-top-bar">
+                  <span class="mock-status-chip">
+                    <span class="mock-status-dot" aria-hidden="true"></span>
+                    <span id="mockNetStatus" data-i18n="mock.netOnline">Network: Connected (VM)</span>
+                  </span>
+                  <span class="mock-status-chip" data-i18n="mock.sessionLabel">Nova OS · 64-bit VM</span>
+                </div>
+
+                <!-- Mock Workspace Window -->
+                <div class="mock-window">
+                  <div class="mock-window-titlebar">
+                    <div class="mock-window-dots" aria-hidden="true">
+                      <span></span><span></span><span></span>
+                    </div>
+                    <span data-i18n="mock.winTitle">Nova Workspace — Session Overview</span>
+                    <span style="font-size: 0.68rem; color: var(--text-muted);" data-i18n="mock.winSub">No personal data</span>
+                  </div>
+                  <div class="mock-window-body">
+                    <div class="mock-pane">
+                      <div class="mock-pane-title">
+                        <span data-i18n="mock.paneSystem">Desktop &amp; Privacy</span>
+                        <span id="mockPrivacyBadge" style="color: #34d399;" data-i18n="mock.privacyOff">Standard</span>
+                      </div>
+                      <p id="mockPaneText" style="margin: 0; color: var(--text-secondary); font-size: 0.75rem; line-height: 1.45;" data-i18n="mock.paneDesc">
+                        Familiar desktop layout with a floating taskbar and Start-style menu. Toggle Privacy Mode in the taskbar to cut all network access in one click.
+                      </p>
+                      <div class="mock-lines" aria-hidden="true">
+                        <div class="mock-line w-90"></div>
+                        <div class="mock-line w-60"></div>
+                      </div>
+                    </div>
+
+                    <div class="mock-pane">
+                      <div class="mock-pane-title">
+                        <span data-i18n="mock.paneTools">Included Tools</span>
+                        <span>Wine · Store</span>
+                      </div>
+                      <p style="margin: 0; color: var(--text-secondary); font-size: 0.75rem; line-height: 1.45;" data-i18n="mock.toolsDesc">
+                        Run Windows programs via Wine picker, install apps in Nova Store, or open duck.ai with the AI Assistant button when online.
+                      </p>
+                      <div class="mock-lines" aria-hidden="true">
+                        <div class="mock-line w-80"></div>
+                        <div class="mock-line w-90"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Start-style Menu Popup -->
+                <div id="mockStartMenu" class="mock-start-menu" role="region" aria-label="Start-style menu">
+                  <div class="start-menu-header" data-i18n="mock.startHeader">Start Menu — Built-in Apps</div>
+                  <div class="start-menu-item">
+                    <span>LibreOffice Writer</span>
+                    <span class="start-menu-tag" data-i18n="mock.tagFull">Full</span>
+                  </div>
+                  <div class="start-menu-item">
+                    <span>Nova Store</span>
+                    <span class="start-menu-tag" data-i18n="mock.tagVm">VM Verified</span>
+                  </div>
+                  <div class="start-menu-item">
+                    <span>Wine Picker</span>
+                    <span class="start-menu-tag" data-i18n="mock.tagFull">Full</span>
+                  </div>
+                  <div class="start-menu-item">
+                    <span>Firefox · KeePassXC</span>
+                    <span class="start-menu-tag" data-i18n="mock.tagApps">App</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Floating Taskbar -->
+              <div class="mock-taskbar" role="toolbar" aria-label="Mock floating taskbar">
+                <div class="taskbar-group">
+                  <button type="button" id="mockStartBtn" class="taskbar-btn start-btn" aria-expanded="false" aria-controls="mockStartMenu">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                    </svg>
+                    <span data-i18n="mock.startBtn">Start</span>
+                  </button>
+
+                  <button type="button" id="mockPrivacyBtn" class="taskbar-btn privacy-btn" aria-pressed="false">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                    <span data-i18n="mock.privacyBtn">Privacy Mode</span>
+                  </button>
+
+                  <button type="button" id="mockAiBtn" class="taskbar-btn ai-btn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <span data-i18n="mock.aiBtn">AI (duck.ai)</span>
+                  </button>
+                </div>
+
+                <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-secondary);" id="mockClock">12:00</span>
+              </div>
+            </div>
+            <p class="mock-caption-note" data-i18n="mock.interactiveNote">
+              Interactive preview: click Start, Privacy Mode, or AI (duck.ai) to see how the desktop controls behave.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section id="features">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow" data-i18n="features.eyebrow">Core Capabilities</div>
+          <h2 class="section-title" data-i18n="features.title">Practical tools without bloat or accounts</h2>
+          <p class="section-subtitle" data-i18n="features.subtitle">
+            Every feature in the Nova OS prototype focuses on a clean desktop experience, direct network control, and straightforward app management.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="glass-card feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+            </div>
+            <h3 class="feature-title" data-i18n="features.f1.title">Familiar Desktop</h3>
+            <p class="feature-desc" data-i18n="features.f1.desc">
+              A lightweight Linux-based desktop featuring a floating taskbar and a Start-style menu for quick access to apps and system controls.
+            </p>
+          </article>
+
+          <article class="glass-card feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+            </div>
+            <h3 class="feature-title" data-i18n="features.f2.title">One-Click Privacy Mode</h3>
+            <p class="feature-desc" data-i18n="features.f2.desc">
+              Privacy Mode lets you cut all network access with a single click whenever you want an offline session.
+            </p>
+          </article>
+
+          <article class="glass-card feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+              </svg>
+            </div>
+            <h3 class="feature-title" data-i18n="features.f3.title">Windows Programs via Wine Picker</h3>
+            <p class="feature-desc" data-i18n="features.f3.desc">
+              Run Windows programs through the Wine picker in the Full edition. Not every program will work, and real Windows programs have not been tested yet.
+            </p>
+          </article>
+
+          <article class="glass-card feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+            </div>
+            <h3 class="feature-title" data-i18n="features.f4.title">Nova Store</h3>
+            <p class="feature-desc" data-i18n="features.f4.desc">
+              Install additional apps from Nova Store — verified working in VM tests, including adding apps later to the Lite edition.
+            </p>
+          </article>
+
+          <article class="glass-card feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </div>
+            <h3 class="feature-title" data-i18n="features.f5.title">AI Assistant Button</h3>
+            <p class="feature-desc" data-i18n="features.f5.desc">
+              An AI Assistant button opens duck.ai directly and requires an active internet connection.
+            </p>
+          </article>
+
+          <article class="glass-card feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </div>
+            <h3 class="feature-title" data-i18n="features.f6.title">Clean Image, No Accounts</h3>
+            <p class="feature-desc" data-i18n="features.f6.desc">
+              Starts as a clean image with no accounts required and no personal data stored inside.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full vs Lite Comparison -->
+    <section id="editions">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow" data-i18n="editions.eyebrow">Two Editions</div>
+          <h2 class="section-title" data-i18n="editions.title">Full vs. Lite</h2>
+          <p class="section-subtitle" data-i18n="editions.subtitle">
+            Choose between the pre-loaded Full edition or the smaller Lite edition with room to install apps later from Nova Store.
+          </p>
+        </div>
+
+        <div class="editions-grid">
+          <!-- Full Edition -->
+          <article class="glass-card edition-card is-featured">
+            <div>
+              <div class="edition-top">
+                <div>
+                  <h3 class="edition-name" data-i18n="editions.full.name">Full Edition</h3>
+                </div>
+                <span class="edition-size">1.11 GiB</span>
+              </div>
+
+              <div class="edition-specs">
+                <div class="spec-row">
+                  <span class="spec-label" data-i18n="editions.ramLabel">Memory (RAM)</span>
+                  <span class="spec-value" data-i18n="editions.full.ram">2 GB RAM recommended (tested down to 1.1 GB, works but slow)</span>
+                </div>
+                <div class="spec-row">
+                  <span class="spec-label" data-i18n="editions.scopeLabel">What is included</span>
+                  <span class="spec-value" data-i18n="editions.full.scope">Includes Writer, GIMP, Wine, and video editing (Shotcut) alongside built-in desktop apps</span>
+                </div>
+              </div>
+
+              <ul class="edition-list">
+                <li>
+                  <svg class="check-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span data-i18n="editions.full.b1">Image size: 1.11 GiB</span>
+                </li>
+                <li>
+                  <svg class="check-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span data-i18n="editions.full.b2">Includes LibreOffice Writer, GIMP, Wine, and Shotcut video editing</span>
+                </li>
+                <li>
+                  <svg class="check-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span data-i18n="editions.full.b3">Verified live boot, install, and reboot in QEMU VM BIOS</span>
+                </li>
+              </ul>
+
+              <div class="sha-box">
+                <div class="sha-header">
+                  <span class="sha-label">SHA-256 (Full)</span>
+                  <button type="button" class="copy-btn" data-copy="3b8016391860bdcf5d0c2ad2c78a5d5e742bd499b8bfecac93aa9eaee31954db">
+                    <span data-i18n="copy.btn">Copy</span>
+                  </button>
+                </div>
+                <code class="sha-code">3b8016391860bdcf5d0c2ad2c78a5d5e742bd499b8bfecac93aa9eaee31954db</code>
+              </div>
+            </div>
+
+            <a href="https://episodely.github.io/nova-os/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width: 100%;" data-i18n="editions.full.cta">
+              Get Full via Downloads Page
+            </a>
+          </article>
+
+          <!-- Lite Edition -->
+          <article class="glass-card edition-card">
+            <div>
+              <div class="edition-top">
+                <div>
+                  <h3 class="edition-name" data-i18n="editions.lite.name">Lite Edition</h3>
+                </div>
+                <span class="edition-size">0.70 GiB</span>
+              </div>
+
+              <div class="edition-specs">
+                <div class="spec-row">
+                  <span class="spec-label" data-i18n="editions.ramLabel">Memory (RAM)</span>
+                  <span class="spec-value" data-i18n="editions.lite.ram">1 GB RAM minimum</span>
+                </div>
+                <div class="spec-row">
+                  <span class="spec-label" data-i18n="editions.scopeLabel">What is included</span>
+                  <span class="spec-value" data-i18n="editions.lite.scope">Same desktop without heavy apps; you can add apps later from Nova Store</span>
+                </div>
+              </div>
+
+              <ul class="edition-list">
+                <li>
+                  <svg class="check-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span data-i18n="editions.lite.b1">Smaller image size: 0.70 GiB</span>
+                </li>
+                <li>
+                  <svg class="check-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span data-i18n="editions.lite.b2">Same desktop experience without heavy apps pre-loaded</span>
+                </li>
+                <li>
+                  <svg class="check-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span data-i18n="editions.lite.b3">Add apps later from Nova Store (tested live boot at 1 GB and 512 MB in QEMU)</span>
+                </li>
+              </ul>
+
+              <div class="sha-box">
+                <div class="sha-header">
+                  <span class="sha-label">SHA-256 (Lite)</span>
+                  <button type="button" class="copy-btn" data-copy="3ef095d410ed21773752da79cd6a1393411f04f1717795375890691ad7100907">
+                    <span data-i18n="copy.btn">Copy</span>
+                  </button>
+                </div>
+                <code class="sha-code">3ef095d410ed21773752da79cd6a1393411f04f1717795375890691ad7100907</code>
+              </div>
+            </div>
+
+            <a href="https://episodely.github.io/nova-os/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="width: 100%;" data-i18n="editions.lite.cta">
+              Get Lite via Downloads Page
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Apps On Board -->
+    <section id="apps">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow" data-i18n="apps.eyebrow">Built-in Software</div>
+          <h2 class="section-title" data-i18n="apps.title">Apps on board</h2>
+          <p class="section-subtitle" data-i18n="apps.subtitle">
+            Everyday desktop applications listed for Nova OS (heavy creative and compatibility tools such as LibreOffice Writer, GIMP, Shotcut, and Wine belong to the Full edition).
+          </p>
+        </div>
+
+        <div class="apps-grid">
+          <div class="glass-card app-tile">
+            <div class="app-icon-box" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></svg>
+            </div>
+            <div>
+              <div class="app-name">LibreOffice Writer</div>
+              <div class="app-cat" data-i18n="apps.cat.doc">Document Editor</div>
+            </div>
+          </div>
+
+          <div class="glass-card app-tile">
+            <div class="app-icon-box" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg>
+            </div>
+            <div>
+              <div class="app-name">GIMP</div>
+              <div class="app-cat" data-i18n="apps.cat.img">Image Editing</div>
+            </div>
+          </div>
+
+          <div class="glass-card app-tile">
+            <div class="app-icon-box" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" /><line x1="7" y1="2" x2="7" y2="22" /><line x1="17" y1="2" x2="17" y2="22" /><line x1="2" y1="12" x2="22" y2="12" /></svg>
+            </div>
+            <div>
+              <div class="app-name">Shotcut</div>
+              <div class="app-cat" data-i18n="apps.cat.vid">Video Editing</div>
+            </div>
+          </div>
+
+          <div class="glass-card app-tile">
+            <div class="app-icon-box" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3" /></svg>
+            </div>
+            <div>
+              <div class="app-name" data-i18n="apps.media.name">Media Player</div>
+              <div class="app-cat" data-i18n="apps.cat.media">Audio &amp; Video</div>
+            </div>
+          </div>
+
+          <div class="glass-card app-tile">
+            <div class="app-icon-box" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+            </div>
+            <div>
+              <div class="app-name">KeePassXC</div>
+              <div class="app-cat" data-i18n="apps.cat.sec">Password Manager</div>
+            </div>
+          </div>
+
+          <div class="glass-card app-tile">
+            <div class="app-icon-box" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+            </div>
+            <div>
+              <div class="app-name">Transmission</div>
+              <div class="app-cat" data-i18n="apps.cat.net">BitTorrent Client</div>
+            </div>
+          </div>
+
+          <div class="glass-card app-tile">
+            <div class="app-icon-box" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg>
+            </div>
+            <div>
+              <div class="app-name">Firefox</div>
+              <div class="app-cat" data-i18n="apps.cat.web">Web Browser</div>
+            </div>
+          </div>
+
+          <div class="glass-card app-tile">
+            <div class="app-icon-box" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+            </div>
+            <div>
+              <div class="app-name" data-i18n="apps.pdf.name">PDF Viewer</div>
+              <div class="app-cat" data-i18n="apps.cat.doc">Documents</div>
+            </div>
+          </div>
+
+          <div class="glass-card app-tile">
+            <div class="app-icon-box" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" /><line x1="8" y1="6" x2="16" y2="6" /><line x1="16" y1="14" x2="16" y2="18" /><path d="M16 10h.01" /><path d="M12 10h.01" /><path d="M8 10h.01" /><path d="M12 14h.01" /><path d="M8 14h.01" /><path d="M12 18h.01" /><path d="M8 18h.01" /></svg>
+            </div>
+            <div>
+              <div class="app-name" data-i18n="apps.calc.name">Calculator</div>
+              <div class="app-cat" data-i18n="apps.cat.util">Utility</div>
+            </div>
+          </div>
+
+          <div class="glass-card app-tile">
+            <div class="app-icon-box" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>
+            </div>
+            <div>
+              <div class="app-name">Geany</div>
+              <div class="app-cat" data-i18n="apps.cat.code">Text &amp; Code Editor</div>
+            </div>
+          </div>
+
+          <div class="glass-card app-tile">
+            <div class="app-icon-box" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="3" /></svg>
+            </div>
+            <div>
+              <div class="app-name" data-i18n="apps.rec.name">Screen Recorder</div>
+              <div class="app-cat" data-i18n="apps.cat.media">Capture</div>
+            </div>
+          </div>
+
+          <div class="glass-card app-tile">
+            <div class="app-icon-box" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
+            </div>
+            <div>
+              <div class="app-name" data-i18n="apps.files.name">Files</div>
+              <div class="app-cat" data-i18n="apps.cat.util">File Manager</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Honest Tested Status Table -->
+    <section id="testing">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow" data-i18n="testing.eyebrow">Transparency Log</div>
+          <h2 class="section-title" data-i18n="testing.title">Honest tested status</h2>
+          <p class="section-subtitle" data-i18n="testing.subtitle">
+            Nova OS is a prototype tested in virtual machines only. Here is the exact status of each target and environment.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="testing.colTarget">Target / Environment</th>
+                <th data-i18n="testing.colStatus">Status</th>
+                <th data-i18n="testing.colDetails">Notes &amp; Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong data-i18n="testing.r1.target">QEMU VM BIOS boot</strong></td>
+                <td><span class="status-badge status-works" data-i18n="testing.badgeWorks">Works</span></td>
+                <td data-i18n="testing.r1.notes">Full: live boot, install, and reboot work.</td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="testing.r2.target">QEMU UEFI</strong></td>
+                <td><span class="status-badge status-works" data-i18n="testing.badgeWorks">Works</span></td>
+                <td data-i18n="testing.r2.notes">Booting under QEMU UEFI works.</td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="testing.r3.target">QEMU Lite</strong></td>
+                <td><span class="status-badge status-works" data-i18n="testing.badgeWorks">Works</span></td>
+                <td data-i18n="testing.r3.notes">Works live boot at 1 GB and 512 MB.</td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="testing.r4.target">VirtualBox, VMware, Hyper-V</strong></td>
+                <td><span class="status-badge status-untested" data-i18n="testing.badgeUntested">Not tested yet</span></td>
+                <td data-i18n="testing.r4.notes">Not tested yet on these hypervisors.</td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="testing.r5.target">Real PC or laptop</strong></td>
+                <td><span class="status-badge status-partial" data-i18n="testing.badgeUnverified">Not tested yet (unverified report)</span></td>
+                <td data-i18n="testing.r5.notes">Not tested yet by the team (one person reported Lite booting from USB on a real PC, unverified by the team).</td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="testing.r6.target">USB boot</strong></td>
+                <td><span class="status-badge status-untested" data-i18n="testing.badgeUntested">Not tested yet</span></td>
+                <td data-i18n="testing.r6.notes">Not tested yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Requirements Section -->
+    <section id="requirements">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow" data-i18n="req.eyebrow">System Requirements</div>
+          <h2 class="section-title" data-i18n="req.title">What you need to run Nova OS</h2>
+          <p class="section-subtitle" data-i18n="req.subtitle">
+            Designed to be run inside a virtual machine with modest resources.
+          </p>
+        </div>
+
+        <div class="req-grid">
+          <div class="glass-card req-card">
+            <div class="req-label" data-i18n="req.envLabel">Environment</div>
+            <div class="req-value" data-i18n="req.envVal">Virtual Machine</div>
+            <p class="req-note" data-i18n="req.envNote">Run it in a virtual machine (tested in QEMU).</p>
+          </div>
+
+          <div class="glass-card req-card">
+            <div class="req-label" data-i18n="req.archLabel">Architecture</div>
+            <div class="req-value" data-i18n="req.archVal">64-bit</div>
+            <p class="req-note" data-i18n="req.archNote">64-bit virtual machine support required.</p>
+          </div>
+
+          <div class="glass-card req-card">
+            <div class="req-label" data-i18n="req.cpuLabel">Processor</div>
+            <div class="req-value" data-i18n="req.cpuVal">2 CPU cores</div>
+            <p class="req-note" data-i18n="req.cpuNote">Allocate at least 2 virtual CPU cores.</p>
+          </div>
+
+          <div class="glass-card req-card">
+            <div class="req-label" data-i18n="req.diskLabel">Storage to Install</div>
+            <div class="req-value" data-i18n="req.diskVal">8 GB disk or more</div>
+            <p class="req-note" data-i18n="req.diskNote">8 GB disk or more to install.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion -->
+    <section id="faq">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow" data-i18n="faq.eyebrow">Questions &amp; Answers</div>
+          <h2 class="section-title" data-i18n="faq.title">Frequently asked questions</h2>
+          <p class="section-subtitle" data-i18n="faq.subtitle">
+            Clear answers based strictly on current prototype capabilities and testing.
+          </p>
+        </div>
+
+        <div class="faq-list" id="faqList">
+          <div class="faq-item is-open">
+            <button type="button" class="faq-trigger" aria-expanded="true">
+              <span data-i18n="faq.q1">Is Nova OS ready for daily use on a physical computer?</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-panel" data-i18n="faq.a1">
+              No. Nova OS is a prototype tested in virtual machines only. Real PC or laptop hardware and USB boot have not been tested yet (one person reported Lite booting from USB on a real PC, which is unverified by the team).
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="faq.q2">What is the difference between Full and Lite?</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-panel" data-i18n="faq.a2">
+              Full is 1.11 GiB with 2 GB RAM recommended (tested down to 1.1 GB, works but slow) and includes LibreOffice Writer, GIMP, Wine, and Shotcut video editing. Lite is 0.70 GiB with a 1 GB RAM minimum, offering the same desktop without heavy apps so you can add apps later from Nova Store.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="faq.q3">How does Privacy Mode work, and does the AI Assistant need internet?</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-panel" data-i18n="faq.a3">
+              Privacy Mode cuts all network access with one click. The AI Assistant button opens duck.ai and needs an internet connection to work.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="faq.q4">Can I run Windows programs and install extra apps?</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-panel" data-i18n="faq.a4">
+              You can run Windows programs via the Wine picker, though not every program will work and real Windows programs have not been tested yet. You can also use Nova Store to install apps, which was verified working in VM tests.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="faq.q5">Are there accounts or personal data in the image?</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-panel" data-i18n="faq.a5">
+              No. It is a clean image with no accounts and no personal data inside.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span data-i18n="faq.q6">Where do I download Nova OS and check file integrity?</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-panel" data-i18n="faq.a6">
+              Visit https://episodely.github.io/nova-os/ for downloads (direct download from GitHub Releases listed there) and verify against the SHA-256 checksums shown for Full and Lite.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section>
+      <div class="container">
+        <div class="final-cta-card">
+          <h2 data-i18n="finalCta.title">Try the Nova OS prototype in a virtual machine</h2>
+          <p data-i18n="finalCta.desc">
+            Head to the official downloads page for direct GitHub Releases links, or review the tested status table before spinning up a 64-bit VM.
+          </p>
+          <div class="cta-actions">
+            <a href="https://episodely.github.io/nova-os/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              <span data-i18n="cta.download">Download</span>
+            </a>
+            <a href="#testing" class="btn btn-secondary">
+              <span data-i18n="cta.seeTested">See what is tested</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-note" data-i18n="footer.note">
+          Nova OS — Lightweight Linux-based desktop operating system prototype. Tested in virtual machines only.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="https://episodely.github.io/nova-os/" target="_blank" rel="noopener noreferrer" data-i18n="footer.downloads">Downloads Page</a>
+        <a href="#testing" data-i18n="nav.testing">Tested Status</a>
+        <a href="#requirements" data-i18n="nav.requirements">Requirements</a>
+        <a href="#faq" data-i18n="nav.faq">FAQ</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         BILINGUAL TRANSLATIONS (ENGLISH DEFAULT / ARABIC RTL)
+         ====================================================================== */
+      const translations = {
+        en: {
+          "header.prototypeBadge": "Prototype",
+          "nav.features": "Features",
+          "nav.editions": "Full vs Lite",
+          "nav.apps": "Apps",
+          "nav.testing": "Tested Status",
+          "nav.requirements": "Requirements",
+          "nav.faq": "FAQ",
+          "cta.download": "Download",
+          "cta.seeTested": "See what is tested",
+
+          "hero.prototypeNotice": "Prototype — tested in virtual machines only.",
+          "hero.titlePrefix": "A lightweight Linux desktop",
+          "hero.titleHighlight": " built for clarity & control.",
+          "hero.subtitle": "Nova OS is a lightweight Linux-based desktop operating system prototype featuring a floating taskbar, a Start-style menu, one-click Privacy Mode that cuts all network access, and everyday apps built in.",
+          "hero.pillFull": "Full: 1.11 GiB",
+          "hero.pillLite": "Lite: 0.70 GiB",
+          "hero.pillClean": "Clean image · No accounts",
+
+          "mock.netOnline": "Network: Connected (VM)",
+          "mock.netOffline": "Privacy Mode: All network cut",
+          "mock.sessionLabel": "Nova OS · 64-bit VM",
+          "mock.winTitle": "Nova Workspace — Session Overview",
+          "mock.winSub": "No personal data",
+          "mock.paneSystem": "Desktop & Privacy",
+          "mock.privacyOff": "Standard",
+          "mock.privacyOn": "Network Cut",
+          "mock.paneDesc": "Familiar desktop layout with a floating taskbar and Start-style menu. Toggle Privacy Mode in the taskbar to cut all network access in one click.",
+          "mock.paneDescCut": "Privacy Mode is active: all network access is cut. The AI Assistant (duck.ai) requires an internet connection.",
+          "mock.paneTools": "Included Tools",
+          "mock.toolsDesc": "Run Windows programs via Wine picker, install apps in Nova Store, or open duck.ai with the AI Assistant button when online.",
+          "mock.startHeader": "Start Menu — Built-in Apps",
+          "mock.tagFull": "Full",
+          "mock.tagVm": "VM Verified",
+          "mock.tagApps": "App",
+          "mock.startBtn": "Start",
+          "mock.privacyBtn": "Privacy Mode",
+          "mock.aiBtn": "AI (duck.ai)",
+          "mock.interactiveNote": "Interactive preview: click Start, Privacy Mode, or AI (duck.ai) to see how the desktop controls behave.",
+
+          "features.eyebrow": "Core Capabilities",
+          "features.title": "Practical tools without bloat or accounts",
+          "features.subtitle": "Every feature in the Nova OS prototype focuses on a clean desktop experience, direct network control, and straightforward app management.",
+          "features.f1.title": "Familiar Desktop",
+          "features.f1.desc": "A lightweight Linux-based desktop featuring a floating taskbar and a Start-style menu for quick access to apps and system controls.",
+          "features.f2.title": "One-Click Privacy Mode",
+          "features.f2.desc": "Privacy Mode lets you cut all network access with a single click whenever you want an offline session.",
+          "features.f3.title": "Windows Programs via Wine Picker",
+          "features.f3.desc": "Run Windows programs through the Wine picker in the Full edition. Not every program will work, and real Windows programs have not been tested yet.",
+          "features.f4.title": "Nova Store",
+          "features.f4.desc": "Install additional apps from Nova Store — verified working in VM tests, including adding apps later to the Lite edition.",
+          "features.f5.title": "AI Assistant Button",
+          "features.f5.desc": "An AI Assistant button opens duck.ai directly and requires an active internet connection.",
+          "features.f6.title": "Clean Image, No Accounts",
+          "features.f6.desc": "Starts as a clean image with no accounts required and no personal data stored inside.",
+
+          "editions.eyebrow": "Two Editions",
+          "editions.title": "Full vs. Lite",
+          "editions.subtitle": "Choose between the pre-loaded Full edition or the smaller Lite edition with room to install apps later from Nova Store.",
+          "editions.ramLabel": "Memory (RAM)",
+          "editions.scopeLabel": "What is included",
+          "editions.full.name": "Full Edition",
+          "editions.full.ram": "2 GB RAM recommended (tested down to 1.1 GB, works but slow)",
+          "editions.full.scope": "Includes Writer, GIMP, Wine, and video editing (Shotcut) alongside built-in desktop apps",
+          "editions.full.b1": "Image size: 1.11 GiB",
+          "editions.full.b2": "Includes LibreOffice Writer, GIMP, Wine, and Shotcut video editing",
+          "editions.full.b3": "Verified live boot, install, and reboot in QEMU VM BIOS",
+          "editions.full.cta": "Get Full via Downloads Page",
+
+          "editions.lite.name": "Lite Edition",
+          "editions.lite.ram": "1 GB RAM minimum",
+          "editions.lite.scope": "Same desktop without heavy apps; you can add apps later from Nova Store",
+          "editions.lite.b1": "Smaller image size: 0.70 GiB",
+          "editions.lite.b2": "Same desktop experience without heavy apps pre-loaded",
+          "editions.lite.b3": "Add apps later from Nova Store (tested live boot at 1 GB and 512 MB in QEMU)",
+          "editions.lite.cta": "Get Lite via Downloads Page",
+          "copy.btn": "Copy",
+
+          "apps.eyebrow": "Built-in Software",
+          "apps.title": "Apps on board",
+          "apps.subtitle": "Everyday desktop applications listed for Nova OS (heavy creative and compatibility tools such as LibreOffice Writer, GIMP, Shotcut, and Wine belong to the Full edition).",
+          "apps.cat.doc": "Document Editor",
+          "apps.cat.img": "Image Editing",
+          "apps.cat.vid": "Video Editing",
+          "apps.media.name": "Media Player",
+          "apps.cat.media": "Audio & Video",
+          "apps.cat.sec": "Password Manager",
+          "apps.cat.net": "BitTorrent Client",
+          "apps.cat.web": "Web Browser",
+          "apps.pdf.name": "PDF Viewer",
+          "apps.calc.name": "Calculator",
+          "apps.cat.util": "Utility",
+          "apps.cat.code": "Text & Code Editor",
+          "apps.rec.name": "Screen Recorder",
+          "apps.files.name": "Files",
+
+          "testing.eyebrow": "Transparency Log",
+          "testing.title": "Honest tested status",
+          "testing.subtitle": "Nova OS is a prototype tested in virtual machines only. Here is the exact status of each target and environment.",
+          "testing.colTarget": "Target / Environment",
+          "testing.colStatus": "Status",
+          "testing.colDetails": "Notes & Details",
+          "testing.badgeWorks": "Works",
+          "testing.badgeUntested": "Not tested yet",
+          "testing.badgeUnverified": "Not tested yet (unverified report)",
+          "testing.r1.target": "QEMU VM BIOS boot",
+          "testing.r1.notes": "Full: live boot, install, and reboot work.",
+          "testing.r2.target": "QEMU UEFI",
+          "testing.r2.notes": "Booting under QEMU UEFI works.",
+          "testing.r3.target": "QEMU Lite",
+          "testing.r3.notes": "Works live boot at 1 GB and 512 MB.",
+          "testing.r4.target": "VirtualBox, VMware, Hyper-V",
+          "testing.r4.notes": "Not tested yet on these hypervisors.",
+          "testing.r5.target": "Real PC or laptop",
+          "testing.r5.notes": "Not tested yet by the team (one person reported Lite booting from USB on a real PC, unverified by the team).",
+          "testing.r6.target": "USB boot",
+          "testing.r6.notes": "Not tested yet.",
+
+          "req.eyebrow": "System Requirements",
+          "req.title": "What you need to run Nova OS",
+          "req.subtitle": "Designed to be run inside a virtual machine with modest resources.",
+          "req.envLabel": "Environment",
+          "req.envVal": "Virtual Machine",
+          "req.envNote": "Run it in a virtual machine (tested in QEMU).",
+          "req.archLabel": "Architecture",
+          "req.archVal": "64-bit",
+          "req.archNote": "64-bit virtual machine support required.",
+          "req.cpuLabel": "Processor",
+          "req.cpuVal": "2 CPU cores",
+          "req.cpuNote": "Allocate at least 2 virtual CPU cores.",
+          "req.diskLabel": "Storage to Install",
+          "req.diskVal": "8 GB disk or more",
+          "req.diskNote": "8 GB disk or more to install.",
+
+          "faq.eyebrow": "Questions & Answers",
+          "faq.title": "Frequently asked questions",
+          "faq.subtitle": "Clear answers based strictly on current prototype capabilities and testing.",
+          "faq.q1": "Is Nova OS ready for daily use on a physical computer?",
+          "faq.a1": "No. Nova OS is a prototype tested in virtual machines only. Real PC or laptop hardware and USB boot have not been tested yet (one person reported Lite booting from USB on a real PC, which is unverified by the team).",
+          "faq.q2": "What is the difference between Full and Lite?",
+          "faq.a2": "Full is 1.11 GiB with 2 GB RAM recommended (tested down to 1.1 GB, works but slow) and includes LibreOffice Writer, GIMP, Wine, and Shotcut video editing. Lite is 0.70 GiB with a 1 GB RAM minimum, offering the same desktop without heavy apps so you can add apps later from Nova Store.",
+          "faq.q3": "How does Privacy Mode work, and does the AI Assistant need internet?",
+          "faq.a3": "Privacy Mode cuts all network access with one click. The AI Assistant button opens duck.ai and needs an internet connection to work.",
+          "faq.q4": "Can I run Windows programs and install extra apps?",
+          "faq.a4": "You can run Windows programs via the Wine picker, though not every program will work and real Windows programs have not been tested yet. You can also use Nova Store to install apps, which was verified working in VM tests.",
+          "faq.q5": "Are there accounts or personal data in the image?",
+          "faq.a5": "No. It is a clean image with no accounts and no personal data inside.",
+          "faq.q6": "Where do I download Nova OS and check file integrity?",
+          "faq.a6": "Visit https://episodely.github.io/nova-os/ for downloads (direct download from GitHub Releases listed there) and verify against the SHA-256 checksums shown for Full and Lite.",
+
+          "finalCta.title": "Try the Nova OS prototype in a virtual machine",
+          "finalCta.desc": "Head to the official downloads page for direct GitHub Releases links, or review the tested status table before spinning up a 64-bit VM.",
+          "footer.note": "Nova OS — Lightweight Linux-based desktop operating system prototype. Tested in virtual machines only.",
+          "footer.downloads": "Downloads Page",
+
+          "toast.copied": "SHA-256 checksum copied.",
+          "toast.privacyOn": "Privacy Mode ON: all network access cut.",
+          "toast.privacyOff": "Privacy Mode OFF: network restored in mock session.",
+          "toast.aiOffline": "Privacy Mode is active — AI Assistant (duck.ai) needs internet.",
+          "toast.aiOnline": "AI Assistant opens duck.ai (requires an internet connection)."
+        },
+
+        ar: {
+          "header.prototypeBadge": "نموذج أولي",
+          "nav.features": "المزايا",
+          "nav.editions": "كامل أم لايت",
+          "nav.apps": "التطبيقات",
+          "nav.testing": "حالة الاختبار",
+          "nav.requirements": "المتطلبات",
+          "nav.faq": "الأسئلة الشائعة",
+          "cta.download": "تحميل",
+          "cta.seeTested": "اطّلع على ما تم اختباره",
+
+          "hero.prototypeNotice": "نموذج أولي — تم اختباره داخل آلات افتراضية فقط.",
+          "hero.titlePrefix": "سطح مكتب لينكس خفيف",
+          "hero.titleHighlight": " للوضوح والتحكم المباشر.",
+          "hero.subtitle": "نوفا أو إس (Nova OS) هو نموذج أولي لنظام تشغيل مكتبي خفيف مبني على لينكس يضم شريط مهام عائماً، وقائمة بأسلوب «ابدأ»، ووضع الخصوصية بنقرة واحدة لقطع الوصول إلى الشبكة بالكامل، مع تطبيقات يومية مدمجة.",
+          "hero.pillFull": "الكامل: 1.11 GiB",
+          "hero.pillLite": "لايت: 0.70 GiB",
+          "hero.pillClean": "صورة نظيفة · بدون حسابات",
+
+          "mock.netOnline": "الشبكة: متصلة (آلة افتراضية)",
+          "mock.netOffline": "وضع الخصوصية: تم قطع الشبكة بالكامل",
+          "mock.sessionLabel": "Nova OS · آلة افتراضية 64-بت",
+          "mock.winTitle": "مساحة عمل Nova — نظرة على الجلسة",
+          "mock.winSub": "لا توجد بيانات شخصية",
+          "mock.paneSystem": "سطح المكتب والخصوصية",
+          "mock.privacyOff": "عادي",
+          "mock.privacyOn": "الشبكة مقطوعة",
+          "mock.paneDesc": "تصميم مكتبي مألوف مع شريط مهام عائم وقائمة بأسلوب «ابدأ». فعّل وضع الخصوصية من شريط المهام لقطع الوصول إلى الشبكة بنقرة واحدة.",
+          "mock.paneDescCut": "وضع الخصوصية مفعّل: تم قطع الوصول إلى الشبكة بالكامل. المساعد الذكي (duck.ai) يحتاج إلى اتصال بالإنترنت.",
+          "mock.paneTools": "الأدوات المضمنة",
+          "mock.toolsDesc": "شغّل برامج ويندوز عبر منتقي Wine، وثبّت التطبيقات من متجر Nova Store، أو افتح duck.ai عبر زر المساعد الذكي عند الاتصال بالإنترنت.",
+          "mock.startHeader": "قائمة ابدأ — التطبيقات المضمنة",
+          "mock.tagFull": "الكامل",
+          "mock.tagVm": "مختبر في VM",
+          "mock.tagApps": "تطبيق",
+          "mock.startBtn": "ابدأ",
+          "mock.privacyBtn": "وضع الخصوصية",
+          "mock.aiBtn": "الذكاء الاصطناعي (duck.ai)",
+          "mock.interactiveNote": "معاينة تفاعلية: انقر على «ابدأ» أو «وضع الخصوصية» أو «الذكاء الاصطناعي» لتجربة سلوك عناصر سطح المكتب.",
+
+          "features.eyebrow": "القدرات الأساسية",
+          "features.title": "أدوات عملية دون تعقيد أو حسابات",
+          "features.subtitle": "يركز كل عنصر في نموذج Nova OS الأولي على تجربة سطح مكتب واضحة، وتحكم مباشر بالشبكة، وإدارة بسيطة للتطبيقات.",
+          "features.f1.title": "سطح مكتب مألوف",
+          "features.f1.desc": "سطح مكتب خفيف مبني على لينكس يضم شريط مهام عائماً وقائمة بأسلوب «ابدأ» للوصول السريع إلى التطبيقات وأدوات النظام.",
+          "features.f2.title": "وضع الخصوصية بنقرة واحدة",
+          "features.f2.desc": "يمنحك وضع الخصوصية إمكانية قطع الوصول إلى الشبكة بالكامل بنقرة واحدة متى رغبت في جلسة دون اتصال.",
+          "features.f3.title": "تشغيل برامج ويندوز عبر منتقي Wine",
+          "features.f3.desc": "تشغيل برامج ويندوز عبر منتقي Wine في النسخة الكاملة. لن يعمل كل برنامج، ولم يتم اختبار برامج ويندوز الفعلية بعد.",
+          "features.f4.title": "متجر Nova Store",
+          "features.f4.desc": "تثبيت تطبيقات إضافية من متجر Nova Store — تم التحقق من عمله في اختبارات الآلات الافتراضية، بما في ذلك إضافة التطبيقات لاحقاً إلى نسخة Lite.",
+          "features.f5.title": "زر المساعد الذكي",
+          "features.f5.desc": "زر المساعد الذكي يفتح duck.ai مباشرة ويحتاج إلى اتصال بالإنترنت.",
+          "features.f6.title": "صورة نظيفة دون حسابات",
+          "features.f6.desc": "صورة نظام نظيفة لا تتطلب حسابات ولا تحتوي على أي بيانات شخصية بداخلها.",
+
+          "editions.eyebrow": "نسختان",
+          "editions.title": "النسخة الكاملة مقابل لايت (Lite)",
+          "editions.subtitle": "اختر بين النسخة الكاملة المزوّدة بالأدوات الثقيلة أو نسخة لايت الأصغر حجماً مع إمكانية إضافة التطبيقات لاحقاً من متجر Nova Store.",
+          "editions.ramLabel": "الذاكرة (RAM)",
+          "editions.scopeLabel": "المحتوى والتضمين",
+          "editions.full.name": "النسخة الكاملة (Full)",
+          "editions.full.ram": "يوصى بـ 2 GB RAM (تم اختبارها حتى 1.1 GB، تعمل ولكن ببطء)",
+          "editions.full.scope": "تشمل Writer وGIMP وWine وتحرير الفيديو (Shotcut) إلى جانب تطبيقات سطح المكتب المدمجة",
+          "editions.full.b1": "حجم الصورة: 1.11 GiB",
+          "editions.full.b2": "تشمل LibreOffice Writer وGIMP وWine وتحرير الفيديو Shotcut",
+          "editions.full.b3": "تم التحقق من الإقلاع الحي والتثبيت وإعادة التشغيل في QEMU VM BIOS",
+          "editions.full.cta": "الحصول على النسخة الكاملة من صفحة التحميل",
+
+          "editions.lite.name": "نسخة لايت (Lite)",
+          "editions.lite.ram": "الحد الأدنى 1 GB RAM",
+          "editions.lite.scope": "نفس سطح المكتب دون التطبيقات الثقيلة؛ يمكنك إضافة التطبيقات لاحقاً من Nova Store",
+          "editions.lite.b1": "حجم صورة أصغر: 0.70 GiB",
+          "editions.lite.b2": "نفس تجربة سطح المكتب دون التطبيقات الثقيلة مسبقاً",
+          "editions.lite.b3": "إضافة التطبيقات لاحقاً من Nova Store (تم اختبار الإقلاع الحي عند 1 GB و512 MB في QEMU)",
+          "editions.lite.cta": "الحصول على نسخة Lite من صفحة التحميل",
+          "copy.btn": "نسخ",
+
+          "apps.eyebrow": "البرمجيات المدمجة",
+          "apps.title": "التطبيقات المضمنة",
+          "apps.subtitle": "التطبيقات اليومية المدرجة لنظام Nova OS (الأدوات الثقيلة والتوافق مثل LibreOffice Writer وGIMP وShotcut وWine ضمن النسخة الكاملة).",
+          "apps.cat.doc": "محرر مستندات",
+          "apps.cat.img": "تحرير الصور",
+          "apps.cat.vid": "تحرير الفيديو",
+          "apps.media.name": "مشغل الوسائط",
+          "apps.cat.media": "الصوت والفيديو",
+          "apps.cat.sec": "مدير كلمات المرور",
+          "apps.cat.net": "عميل تورنت",
+          "apps.cat.web": "متصفح الويب",
+          "apps.pdf.name": "عارض PDF",
+          "apps.calc.name": "الآلة الحاسبة",
+          "apps.cat.util": "أداة نظام",
+          "apps.cat.code": "محرر نصوص وأكواد",
+          "apps.rec.name": "مسجل الشاشة",
+          "apps.files.name": "الملفات",
+
+          "testing.eyebrow": "سجل الشفافية",
+          "testing.title": "حالة الاختبار الفعلية",
+          "testing.subtitle": "يُعد Nova OS نموذجاً أولياً تم اختباره داخل آلات افتراضية فقط. فيما يلي الحالة الدقيقة لكل هدف وبيئة.",
+          "testing.colTarget": "الهدف / البيئة",
+          "testing.colStatus": "الحالة",
+          "testing.colDetails": "ملاحظات وتفاصيل",
+          "testing.badgeWorks": "يعمل",
+          "testing.badgeUntested": "لم يُختبر بعد",
+          "testing.badgeUnverified": "لم يُختبر بعد (بلاغ غير موثق)",
+          "testing.r1.target": "إقلاع QEMU VM BIOS",
+          "testing.r1.notes": "النسخة الكاملة: الإقلاع الحي والتثبيت وإعادة التشغيل تعمل.",
+          "testing.r2.target": "QEMU UEFI",
+          "testing.r2.notes": "الإقلاع عبر QEMU UEFI يعمل.",
+          "testing.r3.target": "QEMU Lite",
+          "testing.r3.notes": "يعمل بالإقلاع الحي عند 1 GB و512 MB.",
+          "testing.r4.target": "VirtualBox وVMware وHyper-V",
+          "testing.r4.notes": "لم يُختبر بعد على هذه المنصات الافتراضية.",
+          "testing.r5.target": "حاسوب مكتبي أو محمول حقيقي",
+          "testing.r5.notes": "لم يُختبر بعد من قِبل الفريق (أفاد شخص واحد بإقلاع نسخة Lite من USB على حاسوب حقيقي، وهو أمر غير موثق من قِبل الفريق).",
+          "testing.r6.target": "الإقلاع من USB",
+          "testing.r6.notes": "لم يُختبر بعد.",
+
+          "req.eyebrow": "متطلبات النظام",
+          "req.title": "ما تحتاجه لتشغيل Nova OS",
+          "req.subtitle": "مصمم للتشغيل داخل آلة افتراضية بموارد متواضعة.",
+          "req.envLabel": "البيئة",
+          "req.envVal": "آلة افتراضية",
+          "req.envNote": "شغّله داخل آلة افتراضية (تم الاختبار في QEMU).",
+          "req.archLabel": "المعمارية",
+          "req.archVal": "64-بت",
+          "req.archNote": "يتطلب دعماً لمعمارية 64-بت في الآلة الافتراضية.",
+          "req.cpuLabel": "المعالج",
+          "req.cpuVal": "نواتا معالج (2 CPU cores)",
+          "req.cpuNote": "خصّص نواتَي معالج افتراضيتين على الأقل.",
+          "req.diskLabel": "مساحة التخزين للتثبيت",
+          "req.diskVal": "قرص 8 GB أو أكثر",
+          "req.diskNote": "8 GB من مساحة القرص أو أكثر للتثبيت.",
+
+          "faq.eyebrow": "الأسئلة والأجوبة",
+          "faq.title": "الأسئلة الشائعة",
+          "faq.subtitle": "إجابات واضحة تستند حصراً إلى قدرات النموذج الأولي الحالية ونتائج اختباره.",
+          "faq.q1": "هل Nova OS جاهز للاستخدام اليومي على جهاز حقيقي؟",
+          "faq.a1": "لا. Nova OS هو نموذج أولي تم اختباره داخل آلات افتراضية فقط. لم يتم اختبار الأجهزة الحقيقية أو الإقلاع من USB بعد (أفاد شخص واحد بإقلاع نسخة Lite من USB على حاسوب حقيقي، وهو أمر غير موثق من قِبل الفريق).",
+          "faq.q2": "ما الفرق بين النسخة الكاملة ونسخة لايت (Lite)؟",
+          "faq.a2": "النسخة الكاملة بحجم 1.11 GiB ويُوصى لها بـ 2 GB RAM (تم اختبارها حتى 1.1 GB، تعمل ولكن ببطء) وتشمل LibreOffice Writer وGIMP وWine وتحرير الفيديو Shotcut. أما نسخة Lite فحجمها 0.70 GiB بحد أدنى 1 GB RAM، وتقدم سطح المكتب نفسه دون التطبيقات الثقيلة لتتمكن من إضافة التطبيقات لاحقاً من متجر Nova Store.",
+          "faq.q3": "كيف يعمل وضع الخصوصية، وهل يحتاج المساعد الذكي إلى إنترنت؟",
+          "faq.a3": "يقطع وضع الخصوصية الوصول إلى الشبكة بالكامل بنقرة واحدة. أما زر المساعد الذكي فيفتح duck.ai ويحتاج إلى اتصال بالإنترنت ليعمل.",
+          "faq.q4": "هل يمكنني تشغيل برامج ويندوز وتثبيت تطبيقات إضافية؟",
+          "faq.a4": "يمكنك تشغيل برامج ويندوز عبر منتقي Wine، لكن لن يعمل كل برنامج ولم يتم اختبار برامج ويندوز الفعلية بعد. كما يمكنك استخدام متجر Nova Store لتثبيت التطبيقات، وقد تم التحقق من عمله في اختبارات الآلات الافتراضية.",
+          "faq.q5": "هل توجد حسابات أو بيانات شخصية داخل الصورة؟",
+          "faq.a5": "لا. إنها صورة نظيفة بدون حسابات وبدون أي بيانات شخصية بداخلها.",
+          "faq.q6": "أين يمكنني تحميل Nova OS والتحقق من سلامة الملف؟",
+          "faq.a6": "تفضل بزيارة https://episodely.github.io/nova-os/ للتحميل (التحميل المباشر من GitHub Releases مدرج هناك) وتحقق من بصمة SHA-256 المعروضة للنسختين الكاملة وLite.",
+
+          "finalCta.title": "جرّب النموذج الأولي لـ Nova OS داخل آلة افتراضية",
+          "finalCta.desc": "انتقل إلى صفحة التحميل الرسمية للحصول على روابط GitHub Releases المباشرة، أو راجع جدول حالة الاختبار قبل تشغيل آلة افتراضية 64-بت.",
+          "footer.note": "Nova OS — نموذج أولي لنظام تشغيل مكتبي خفيف مبني على لينكس. تم اختباره داخل آلات افتراضية فقط.",
+          "footer.downloads": "صفحة التحميل",
+
+          "toast.copied": "تم نسخ بصمة SHA-256.",
+          "toast.privacyOn": "وضع الخصوصية مفعّل: تم قطع الوصول إلى الشبكة.",
+          "toast.privacyOff": "وضع الخصوصية متوقف: تمت استعادة الشبكة في المعاينة.",
+          "toast.aiOffline": "وضع الخصوصية مفعّل — المساعد الذكي (duck.ai) يحتاج إلى إنترنت.",
+          "toast.aiOnline": "المساعد الذكي يفتح duck.ai (يتطلب اتصالاً بالإنترنت)."
+        }
+      };
+
+      let currentLang = "en";
+      let privacyModeActive = false;
+
+      const htmlEl = document.documentElement;
+      const langToggleBtn = document.getElementById("langToggle");
+      const langToggleLabel = document.getElementById("langToggleLabel");
+      const hamburgerBtn = document.getElementById("hamburgerBtn");
+      const mobileMenu = document.getElementById("mobileMenu");
+      const toastBanner = document.getElementById("toastBanner");
+
+      let toastTimer = null;
+      function showToast(message) {
+        if (!toastBanner) return;
+        toastBanner.textContent = message;
+        toastBanner.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.remove("is-visible");
+        }, 2800);
+      }
+
+      function t(key) {
+        const dict = translations[currentLang] || translations.en;
+        const val = dict[key] || translations.en[key] || "";
+        if (currentLang !== "ar") return val;
+        // Isolate Latin names (Wine, GIMP, Nova Store...) so they do not scramble in RTL sentences
+        return val.replace(/[A-Za-z][A-Za-z0-9.\-+\/]*(?: [A-Za-z0-9][A-Za-z0-9.\-+\/]*)*/g, "\u2066$&\u2069");
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang === "ar" ? "ar" : "en";
+        const isAr = currentLang === "ar";
+        htmlEl.lang = isAr ? "ar" : "en";
+        htmlEl.dir = isAr ? "rtl" : "ltr";
+        document.title = isAr
+          ? "Nova OS — نموذج أولي لنظام تشغيل مكتبي خفيف مبني على لينكس"
+          : "Nova OS — Lightweight Linux Desktop Prototype";
+
+        // Update button text to the opposite language name
+        langToggleLabel.textContent = isAr ? "English" : "العربية";
+        langToggleBtn.setAttribute("aria-label", isAr ? "Switch language to English" : "التبديل إلى اللغة العربية");
+
+        // Translate all elements with data-i18n
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (key) {
+            el.textContent = t(key);
+          }
+        });
+
+        // Re-sync dynamic mock desktop strings for current language & privacy state
+        syncMockDesktopState();
+      }
+
+      langToggleBtn.addEventListener("click", () => {
+        applyLanguage(currentLang === "en" ? "ar" : "en");
+      });
+
+      /* ======================================================================
+         MOBILE HAMBURGER MENU
+         ====================================================================== */
+      function setMobileMenuOpen(open) {
+        mobileMenu.classList.toggle("is-open", open);
+        hamburgerBtn.setAttribute("aria-expanded", String(open));
+      }
+
+      hamburgerBtn.addEventListener("click", () => {
+        const isOpen = mobileMenu.classList.contains("is-open");
+        setMobileMenuOpen(!isOpen);
+      });
+
+      document.querySelectorAll(".mobile-link").forEach((link) => {
+        link.addEventListener("click", () => setMobileMenuOpen(false));
+      });
+
+      /* ======================================================================
+         INTERACTIVE CSS MOCK DESKTOP
+         ====================================================================== */
+      const mockDesktop = document.getElementById("mockDesktop");
+      const mockStartBtn = document.getElementById("mockStartBtn");
+      const mockStartMenu = document.getElementById("mockStartMenu");
+      const mockPrivacyBtn = document.getElementById("mockPrivacyBtn");
+      const mockAiBtn = document.getElementById("mockAiBtn");
+      const mockNetStatus = document.getElementById("mockNetStatus");
+      const mockPrivacyBadge = document.getElementById("mockPrivacyBadge");
+      const mockPaneText = document.getElementById("mockPaneText");
+      const mockClock = document.getElementById("mockClock");
+
+      function syncMockDesktopState() {
+        if (!mockDesktop) return;
+        mockDesktop.classList.toggle("is-privacy-on", privacyModeActive);
+        mockPrivacyBtn.classList.toggle("is-active", privacyModeActive);
+        mockPrivacyBtn.setAttribute("aria-pressed", String(privacyModeActive));
+        mockAiBtn.classList.toggle("is-blocked", privacyModeActive);
+
+        if (privacyModeActive) {
+          mockNetStatus.textContent = t("mock.netOffline");
+          mockPrivacyBadge.textContent = t("mock.privacyOn");
+          mockPrivacyBadge.style.color = "#f87171";
+          mockPaneText.textContent = t("mock.paneDescCut");
+        } else {
+          mockNetStatus.textContent = t("mock.netOnline");
+          mockPrivacyBadge.textContent = t("mock.privacyOff");
+          mockPrivacyBadge.style.color = "#34d399";
+          mockPaneText.textContent = t("mock.paneDesc");
+        }
+      }
+
+      mockStartBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = !mockStartMenu.classList.contains("is-open");
+        mockStartMenu.classList.toggle("is-open", willOpen);
+        mockStartBtn.setAttribute("aria-expanded", String(willOpen));
+      });
+
+      document.addEventListener("click", (e) => {
+        if (mockStartMenu && !mockStartMenu.contains(e.target) && !mockStartBtn.contains(e.target)) {
+          mockStartMenu.classList.remove("is-open");
+          mockStartBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      mockPrivacyBtn.addEventListener("click", () => {
+        privacyModeActive = !privacyModeActive;
+        syncMockDesktopState();
+        showToast(privacyModeActive ? t("toast.privacyOn") : t("toast.privacyOff"));
+      });
+
+      mockAiBtn.addEventListener("click", () => {
+        if (privacyModeActive) {
+          showToast(t("toast.aiOffline"));
+        } else {
+          showToast(t("toast.aiOnline"));
+        }
+      });
+
+      function updateMockClock() {
+        if (!mockClock) return;
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        mockClock.textContent = `${hh}:${mm}`;
+      }
+      updateMockClock();
+      setInterval(updateMockClock, 30000);
+
+      /* ======================================================================
+         COPY SHA-256 CHECKSUMS
+         ====================================================================== */
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const hash = btn.getAttribute("data-copy") || "";
+          if (!hash) return;
+
+          try {
+            const tempInput = document.createElement("textarea");
+            tempInput.value = hash;
+            tempInput.setAttribute("readonly", "");
+            tempInput.style.position = "fixed";
+            tempInput.style.opacity = "0";
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            showToast(t("toast.copied"));
+          } catch (err) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(hash).then(() => showToast(t("toast.copied"))).catch(() => {});
+            }
+          }
+        });
+      });
+
+      /* ======================================================================
+         FAQ ACCORDION
+         ====================================================================== */
+      document.querySelectorAll(".faq-trigger").forEach((trigger) => {
+        trigger.addEventListener("click", () => {
+          const item = trigger.closest(".faq-item");
+          if (!item) return;
+          const isOpen = item.classList.contains("is-open");
+          item.classList.toggle("is-open", !isOpen);
+          trigger.setAttribute("aria-expanded", String(!isOpen));
+        });
+      });
+
+      // Initialize default English state
+      applyLanguage("en");
+    })();
+  </script>
+</body>
+</html>
