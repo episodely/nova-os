@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title data-en="Diwan — Oriental Restaurant" data-ar="ديوان — مطعم شرقي">ديوان — مطعم شرقي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#16100b; --bg2:#1e1710; --card:#241b12; --line:#3a2d1e;
+  --gold:#c9a227; --gold-soft:#e6c765; --cream:#f3e9d7; --muted:#b3a184;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Amiri','Cormorant Garamond',serif;background:var(--bg);color:var(--cream);line-height:1.8;overflow-x:hidden}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+nav{position:absolute;top:0;left:0;right:0;z-index:10}
+nav .wrap{display:flex;align-items:center;gap:16px;padding-top:20px;padding-bottom:20px}
+.logo{font-family:'Amiri',serif;font-size:1.6rem;font-weight:700;color:var(--gold);text-decoration:none;letter-spacing:1px}
+html[dir="ltr"] .logo{font-family:'Cormorant Garamond',serif;letter-spacing:3px;text-transform:uppercase}
+.links{display:flex;gap:22px;margin-inline-start:auto;align-items:center}
+.links a{color:var(--cream);text-decoration:none;font-size:1rem;opacity:.85}
+.links a:hover{opacity:1;color:var(--gold-soft)}
+.langbtn{border:1px solid var(--gold);color:var(--gold);background:transparent;border-radius:4px;padding:6px 14px;font-weight:700;cursor:pointer;font-family:'Tajawal',sans-serif;font-size:.82rem}
+.hero{min-height:92vh;display:grid;place-items:center;text-align:center;position:relative;background:
+  radial-gradient(900px 500px at 50% 110%,rgba(201,162,39,.16),transparent 60%),
+  linear-gradient(180deg,#100b07,#16100b)}
+.hero::before{content:"";position:absolute;inset:0;opacity:.05;background-image:repeating-linear-gradient(45deg,var(--gold) 0 1px,transparent 1px 14px),repeating-linear-gradient(-45deg,var(--gold) 0 1px,transparent 1px 14px)}
+.hero .inner{position:relative;padding:80px 20px 40px}
+.orn{color:var(--gold);font-size:1.4rem;letter-spacing:8px}
+h1{font-size:clamp(3rem,9vw,5.2rem);font-weight:700;color:var(--gold-soft);line-height:1.3;margin:14px 0 6px}
+html[dir="ltr"] h1{font-family:'Cormorant Garamond',serif;letter-spacing:6px;text-transform:uppercase}
+.hero .tag{font-size:clamp(1.05rem,2.5vw,1.35rem);color:var(--muted);font-style:italic}
+.rule{display:flex;align-items:center;gap:14px;justify-content:center;margin:26px auto;max-width:340px;color:var(--gold)}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.rule::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.hero-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn-gold{background:var(--gold);color:#16100b;border-radius:4px;padding:13px 34px;font-weight:700;text-decoration:none;font-size:1.05rem;font-family:inherit}
+.btn-line{border:1px solid var(--gold);color:var(--gold);border-radius:4px;padding:13px 30px;text-decoration:none;font-size:1.05rem}
+section{padding:64px 0}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+.about h2{font-size:clamp(1.7rem,4vw,2.4rem);color:var(--gold-soft);margin-bottom:14px}
+.about p{color:var(--muted);font-size:1.05rem}
+.about .frame{border:1px solid var(--gold);border-radius:6px;aspect-ratio:4/3.4;position:relative;display:grid;place-items:center;background:linear-gradient(150deg,#241b12,#191209)}
+.frame::after{content:"";position:absolute;inset:10px;border:1px solid var(--line);border-radius:4px}
+.frame svg{width:38%;color:var(--gold);opacity:.8}
+.sec-head{text-align:center;margin-bottom:40px}
+.sec-head h2{font-size:clamp(1.8rem,4vw,2.5rem);color:var(--gold-soft)}
+.sec-head p{color:var(--muted);font-style:italic}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px}
+.mcol h3{text-align:center;color:var(--gold);font-size:1.3rem;letter-spacing:1px;margin-bottom:6px}
+.mcol .sub2{text-align:center;color:var(--muted);font-size:.85rem;font-style:italic;margin-bottom:20px}
+.item{margin-bottom:16px}
+.item .row{display:flex;align-items:baseline;gap:10px}
+.item .nm{font-size:1.08rem;font-weight:700}
+.item .ld{flex:1;border-bottom:1px dotted var(--line);transform:translateY(-4px)}
+.item .pr{color:var(--gold-soft);font-weight:700;white-space:nowrap}
+.item .ds{color:var(--muted);font-size:.86rem;font-style:italic}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.tile{aspect-ratio:1;border-radius:6px;display:grid;place-items:end;padding:14px;color:var(--cream);font-weight:700;position:relative;overflow:hidden}
+.tile span{position:relative;z-index:1;font-size:.95rem;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.tile::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.55))}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.icard{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:26px;text-align:center}
+.icard .ii{color:var(--gold);margin-bottom:10px}
+.icard h3{color:var(--gold-soft);font-size:1.15rem;margin-bottom:6px}
+.icard p{color:var(--muted);font-size:.92rem}
+footer{border-top:1px solid var(--line);padding:36px 0 20px;text-align:center}
+footer .logo{display:block;margin-bottom:8px}
+footer p{color:var(--muted);font-size:.9rem}
+.demo{color:var(--muted);font-size:.72rem;opacity:.6;margin-top:14px;font-family:'Tajawal',sans-serif}
+@media(max-width:780px){
+  .about{grid-template-columns:1fr}
+  .links a{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="logo" href="#" data-ar="ديــوان" data-en="Diwan">ديــوان</a>
+  <div class="links">
+    <a href="#menu" data-ar="قائمة الطعام" data-en="Menu">قائمة الطعام</a>
+    <a href="#about" data-ar="حكايتنا" data-en="Our story">حكايتنا</a>
+    <a href="#visit" data-ar="زورونا" data-en="Visit us">زورونا</a>
+    <button class="langbtn" id="langbtn">EN</button>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="inner">
+  <div class="orn">✦ ✦ ✦</div>
+  <h1 data-ar="ديــوان" data-en="Diwan">ديــوان</h1>
+  <p class="tag" data-ar="مأكولات شرقية أصيلة على أصولها، منذ ١٩٨٧" data-en="Authentic oriental cuisine, the traditional way, since 1987">مأكولات شرقية أصيلة على أصولها، منذ ١٩٨٧</p>
+  <div class="rule">✦</div>
+  <div class="hero-btns">
+    <a class="btn-gold" href="#visit" data-ar="احجز طاولتك" data-en="Book your table">احجز طاولتك</a>
+    <a class="btn-line" href="#menu" data-ar="استكشف القائمة" data-en="Explore the menu">استكشف القائمة</a>
+  </div>
+</div></header>
+
+<section id="about"><div class="wrap">
+  <div class="about">
+    <div>
+      <h2 data-ar="حكاية تلاتة أجيال" data-en="A three-generation story">حكاية تلاتة أجيال</h2>
+      <p data-ar="بدأنا بفرن صغير ووصفات ورثناها من الجدة، واليوم لسه بنطبخ بنفس الطريقة: على نار هادية، بسمنة بلدي، ومن غير أي اختصارات. كل طبق عندنا وراه حكاية، وكل زبون عندنا ضيف." data-en="We started with a small oven and recipes handed down from our grandmother, and we still cook the same way: slow fire, country ghee, and no shortcuts. Every dish has a story, and every customer is a guest.">بدأنا بفرن صغير ووصفات ورثناها من الجدة، واليوم لسه بنطبخ بنفس الطريقة: على نار هادية، بسمنة بلدي، ومن غير أي اختصارات. كل طبق عندنا وراه حكاية، وكل زبون عندنا ضيف.</p>
+      <p style="margin-top:12px" data-ar="لحم بلدي، خضار طازة كل صبح، وعيش بيتسوّى قدامك." data-en="Local meat, vegetables picked fresh each morning, and bread baked in front of you.">لحم بلدي، خضار طازة كل صبح، وعيش بيتسوّى قدامك.</p>
+    </div>
+    <div class="frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M4 11h16M5 11a7 7 0 0 1 14 0M3 15h18M6 15l1.5 5h9L18 15"/><path d="M9 7c.5-1 1.5-1 2 0M13 7c.5-1 1.5-1 2 0"/></svg></div>
+  </div>
+</div></section>
+
+<section id="menu" style="background:var(--bg2)"><div class="wrap">
+  <div class="sec-head">
+    <h2 data-ar="قائمة الطعام" data-en="The Menu">قائمة الطعام</h2>
+    <p data-ar="أطباق موسمية بتتجدد مع السوق" data-en="Seasonal dishes that change with the market">أطباق موسمية بتتجدد مع السوق</p>
+  </div>
+  <div class="menu">
+    <div class="mcol">
+      <h3 data-ar="المقبلات" data-en="Starters">المقبلات</h3>
+      <div class="sub2" data-ar="تبدأ بيها السهرة" data-en="To open the evening">تبدأ بيها السهرة</div>
+      <div class="item"><div class="row"><span class="nm" data-ar="ورق عنب بالليمون" data-en="Vine leaves with lemon">ورق عنب بالليمون</span><span class="ld"></span><span class="pr">45</span></div><div class="ds" data-ar="محشي أرز وشبت وزيت زيتون" data-en="Stuffed with rice, dill and olive oil">محشي أرز وشبت وزيت زيتون</div></div>
+      <div class="item"><div class="row"><span class="nm" data-ar="كبدة اسكندراني" data-en="Alexandrian liver">كبدة اسكندراني</span><span class="ld"></span><span class="pr">75</span></div><div class="ds" data-ar="طاسة ساخنة بالثوم والشطة" data-en="Hot skillet with garlic and chili">طاسة ساخنة بالثوم والشطة</div></div>
+      <div class="item"><div class="row"><span class="nm" data-ar="سلطة بلدي بالطحينة" data-en="Country salad with tahini">سلطة بلدي بالطحينة</span><span class="ld"></span><span class="pr">35</span></div><div class="ds" data-ar="خضار مقطع طازة بزيت الزيتون" data-en="Fresh chopped vegetables in olive oil">خضار مقطع طازة بزيت الزيتون</div></div>
+      <div class="item"><div class="row"><span class="nm" data-ar="سمبوسك جبنة رومي" data-en="Roumy cheese sambousek">سمبوسك جبنة رومي</span><span class="ld"></span><span class="pr">50</span></div><div class="ds" data-ar="عجينة مقرمشة وحشوة ذايبة" data-en="Crispy pastry, melted filling">عجينة مقرمشة وحشوة ذايبة</div></div>
+    </div>
+    <div class="mcol">
+      <h3 data-ar="الأطباق الرئيسية" data-en="Main Courses">الأطباق الرئيسية</h3>
+      <div class="sub2" data-ar="من الفرن وعلى الفحم" data-en="From the oven and the charcoal">من الفرن وعلى الفحم</div>
+      <div class="item"><div class="row"><span class="nm" data-ar="مشاوي مشكلة" data-en="Mixed grill">مشاوي مشكلة</span><span class="ld"></span><span class="pr">240</span></div><div class="ds" data-ar="كفتة وشيش وريش على الفحم" data-en="Kofta, shish and ribs over charcoal">كفتة وشيش وريش على الفحم</div></div>
+      <div class="item"><div class="row"><span class="nm" data-ar="حمام محشي" data-en="Stuffed pigeon">حمام محشي</span><span class="ld"></span><span class="pr">180</span></div><div class="ds" data-ar="محشي فريك على الطريقة الصعيدية" data-en="Freekeh stuffing, Upper-Egypt style">محشي فريك على الطريقة الصعيدية</div></div>
+      <div class="item"><div class="row"><span class="nm" data-ar="ملوخية بالأرانب" data-en="Molokhia with rabbit">ملوخية بالأرانب</span><span class="ld"></span><span class="pr">150</span></div><div class="ds" data-ar="بتتقدم مع أرز أبيض وسلطة" data-en="Served with white rice and salad">بتتقدم مع أرز أبيض وسلطة</div></div>
+      <div class="item"><div class="row"><span class="nm" data-ar="فتة بالخل والثوم" data-en="Fattah with garlic vinegar">فتة بالخل والثوم</span><span class="ld"></span><span class="pr">165</span></div><div class="ds" data-ar="لحمة ضاني مع عيش محمص" data-en="Lamb with toasted bread">لحمة ضاني مع عيش محمص</div></div>
+    </div>
+    <div class="mcol">
+      <h3 data-ar="الحلويات والمشروبات" data-en="Desserts & Drinks">الحلويات والمشروبات</h3>
+      <div class="sub2" data-ar="ختامها مسك" data-en="The sweet ending">ختامها مسك</div>
+      <div class="item"><div class="row"><span class="nm" data-ar="أم علي بالمكسرات" data-en="Om Ali with nuts">أم علي بالمكسرات</span><span class="ld"></span><span class="pr">60</span></div><div class="ds" data-ar="ساخنة بالقشطة والبندق" data-en="Hot with clotted cream and hazelnuts">ساخنة بالقشطة والبندق</div></div>
+      <div class="item"><div class="row"><span class="nm" data-ar="كنافة بالمانجو" data-en="Mango kunafa">كنافة بالمانجو</span><span class="ld"></span><span class="pr">70</span></div><div class="ds" data-ar="موسمية — في الصيف بس" data-en="Seasonal — summer only">موسمية — في الصيف بس</div></div>
+      <div class="item"><div class="row"><span class="nm" data-ar="قهوة تركي" data-en="Turkish coffee">قهوة تركي</span><span class="ld"></span><span class="pr">30</span></div><div class="ds" data-ar="على الرمل زي زمان" data-en="Brewed on sand, the old way">على الرمل زي زمان</div></div>
+      <div class="item"><div class="row"><span class="nm" data-ar="كركديه مثلج" data-en="Iced hibiscus">كركديه مثلج</span><span class="ld"></span><span class="pr">35</span></div><div class="ds" data-ar="منعش مع لمسة نعناع" data-en="Refreshing with a hint of mint">منعش مع لمسة نعناع</div></div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="gallery">
+    <div class="tile" style="background:linear-gradient(140deg,#5a3d1e,#8a5a24)"><span data-ar="مشاوي" data-en="Grills">مشاوي</span></div>
+    <div class="tile" style="background:linear-gradient(140deg,#3d4a22,#5f7328)"><span data-ar="مقبلات" data-en="Starters">مقبلات</span></div>
+    <div class="tile" style="background:linear-gradient(140deg,#6b2d1e,#9c4a24)"><span data-ar="طواجن" data-en="Casseroles">طواجن</span></div>
+    <div class="tile" style="background:linear-gradient(140deg,#71571d,#a8873a)"><span data-ar="حلويات" data-en="Desserts">حلويات</span></div>
+    <div class="tile" style="background:linear-gradient(140deg,#43301c,#6e5230)"><span data-ar="عيش الفرن" data-en="Oven bread">عيش الفرن</span></div>
+  </div>
+</div></section>
+
+<section id="visit" style="background:var(--bg2)"><div class="wrap">
+  <div class="sec-head">
+    <h2 data-ar="زورونا" data-en="Visit us">زورونا</h2>
+    <p data-ar="الترحاب عندنا من أول الباب" data-en="Hospitality starts at the door">الترحاب عندنا من أول الباب</p>
+  </div>
+  <div class="info">
+    <div class="icard"><div class="ii"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div><h3 data-ar="المواعيد" data-en="Hours">المواعيد</h3><p data-ar="يومياً من 12 ظهراً حتى 1 بعد منتصف الليل" data-en="Daily, 12 PM to 1 AM">يومياً من 12 ظهراً حتى 1 بعد منتصف الليل</p></div>
+    <div class="icard"><div class="ii"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div><h3 data-ar="العنوان" data-en="Address">العنوان</h3><p data-ar="٨ شارع المعز، وسط البلد (عنوان تجريبي)" data-en="8 El-Moez Street, downtown (demo address)">٨ شارع المعز، وسط البلد (عنوان تجريبي)</p></div>
+    <div class="icard"><div class="ii"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h4l2 5-3 2a13 13 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></div><h3 data-ar="للحجز" data-en="Reservations">للحجز</h3><p dir="ltr">+20 100 000 0000</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <a class="logo" href="#" data-ar="ديــوان" data-en="Diwan">ديــوان</a>
+  <p data-ar="مأكولات شرقية أصيلة — منذ ١٩٨٧" data-en="Authentic oriental cuisine — since 1987">مأكولات شرقية أصيلة — منذ ١٩٨٧</p>
+  <p class="demo" data-ar="صفحة هبوط تجريبية — المطعم والقائمة والأسعار افتراضية" data-en="Sample landing page — the restaurant, menu and prices are fictional">صفحة هبوط تجريبية — المطعم والقائمة والأسعار افتراضية</p>
+</div></footer>
+
+<script>
+(function(){
+  var btn=document.getElementById('langbtn');
+  function setLang(l){
+    document.documentElement.lang=l;
+    document.documentElement.dir=(l==='ar'?'rtl':'ltr');
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      var v=(l==='en')?el.getAttribute('data-en'):el.getAttribute('data-ar');
+      if(v!==null) el.textContent=v;
+    });
+    var t=document.querySelector('title');
+    t.textContent=(l==='en')?t.getAttribute('data-en'):t.getAttribute('data-ar');
+    btn.textContent=(l==='ar')?'EN':'عربي';
+  }
+  window.__setLang=setLang;
+  btn.addEventListener('click',function(){setLang(document.documentElement.lang==='ar'?'en':'ar');});
+  var q=new URLSearchParams(location.search).get('lang');
+  setLang(q==='en'?'en':'ar');
+})();
+</script>
+</body>
+</html>

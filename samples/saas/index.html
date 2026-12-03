@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title data-en="Mada — Analytics Platform" data-ar="مدى — منصة تحليلات">مدى — منصة تحليلات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --indigo:#4f46e5; --indigo-dark:#3f38c9; --ink:#111827; --muted:#6b7280;
+  --bg:#f6f7fb; --card:#ffffff; --line:#e5e7ef; --soft:#eef0fe;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo','Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;overflow-x:hidden}
+html[dir="ltr"] body{font-family:'Inter','Cairo',system-ui,sans-serif}
+img,svg{max-width:100%}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+nav{background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+nav .wrap{display:flex;align-items:center;gap:16px;padding-top:12px;padding-bottom:12px}
+.logo{font-weight:900;font-size:1.25rem;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:9px}
+.logo .sq{width:34px;height:34px;border-radius:10px;background:var(--indigo);display:grid;place-items:center;color:#fff}
+.links{display:flex;gap:20px;margin-inline-start:auto;align-items:center}
+.links a:not(.cta-nav){color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:600}
+.links a:not(.cta-nav):hover{color:var(--indigo)}
+.langbtn{border:1.5px solid var(--line);color:var(--ink);background:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.83rem}
+.cta-nav{background:var(--indigo);color:#fff;border-radius:10px;padding:9px 18px;font-weight:700;text-decoration:none;font-size:.88rem;white-space:nowrap}
+.hero{padding:60px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:44px;align-items:center}
+.badge{display:inline-block;background:var(--soft);color:var(--indigo);border-radius:999px;padding:5px 15px;font-weight:700;font-size:.8rem}
+h1{font-size:clamp(1.9rem,4.5vw,2.9rem);font-weight:900;line-height:1.4;margin:16px 0 12px}
+.hero p.sub{color:var(--muted);font-size:1rem;max-width:32rem}
+.hero-btns{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;align-items:center}
+.btn-primary{background:var(--indigo);color:#fff;border-radius:12px;padding:13px 28px;font-weight:800;text-decoration:none;font-size:.98rem;box-shadow:0 12px 26px -12px rgba(79,70,229,.6)}
+.btn-ghost{color:var(--ink);font-weight:700;text-decoration:none;font-size:.95rem;display:inline-flex;align-items:center;gap:6px}
+.small{color:var(--muted);font-size:.8rem;margin-top:14px}
+.dash{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 40px 70px -40px rgba(17,24,39,.35);overflow:hidden}
+.dash .top{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fbfbfd}
+.dash .top i{width:10px;height:10px;border-radius:50%;background:#e5e7ef}
+.dash .top i:first-child{background:#fca5a5}.dash .top i:nth-child(2){background:#fcd34d}.dash .top i:nth-child(3){background:#86efac}
+.dash .top span{margin-inline-start:8px;color:var(--muted);font-size:.75rem;font-weight:600}
+.dash .body{padding:18px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi small{color:var(--muted);font-size:.68rem;font-weight:600;display:block}
+.kpi b{font-size:1.05rem}
+.kpi em{font-style:normal;color:#16a34a;font-size:.68rem;font-weight:700}
+.chartbox{grid-column:1/-1;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.chartbox small{color:var(--muted);font-size:.7rem;font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:6px;height:88px;margin-top:10px}
+.bars i{flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#818cf8,#4f46e5)}
+.bars i:nth-child(1){height:35%}.bars i:nth-child(2){height:55%}.bars i:nth-child(3){height:45%}.bars i:nth-child(4){height:70%}.bars i:nth-child(5){height:60%}.bars i:nth-child(6){height:85%}.bars i:nth-child(7){height:100%}
+.logos{padding:26px 0;text-align:center}
+.logos p{color:var(--muted);font-size:.8rem;font-weight:700;letter-spacing:.5px;margin-bottom:14px}
+.logos .row{display:flex;justify-content:center;gap:34px;flex-wrap:wrap;color:#9ca3af;font-weight:800;font-size:1.05rem;opacity:.8}
+section{padding:56px 0}
+.sec-head{text-align:center;max-width:38rem;margin:0 auto 40px}
+.sec-head h2{font-size:clamp(1.5rem,3.5vw,2.2rem);font-weight:900}
+.sec-head p{color:var(--muted);margin-top:8px;font-size:.95rem}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.ft{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px}
+.ft .ic{width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--indigo);display:grid;place-items:center;margin-bottom:14px}
+.ft h3{font-size:1.02rem;font-weight:800;margin-bottom:6px}
+.ft p{color:var(--muted);font-size:.88rem}
+.pricing{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px;align-items:stretch}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px;display:flex;flex-direction:column}
+.plan.hot{border:2px solid var(--indigo);position:relative;box-shadow:0 30px 60px -35px rgba(79,70,229,.5)}
+.plan .flag{position:absolute;top:-13px;inset-inline-start:24px;background:var(--indigo);color:#fff;font-size:.72rem;font-weight:800;border-radius:999px;padding:4px 14px}
+.plan h3{font-size:1.05rem;font-weight:800}
+.plan .amount{font-size:2.3rem;font-weight:900;margin:10px 0 2px}
+.plan .amount small{font-size:.85rem;color:var(--muted);font-weight:600}
+.plan ul{list-style:none;margin:18px 0 24px;flex:1}
+.plan li{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:.88rem;margin-bottom:9px}
+.plan li::before{content:"✓";color:var(--indigo);font-weight:900;flex:none}
+.plan .pbtn{border:1.5px solid var(--indigo);color:var(--indigo);background:#fff;border-radius:12px;padding:12px;font-weight:800;text-align:center;text-decoration:none}
+.plan.hot .pbtn{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.ctaband{background:linear-gradient(120deg,#312e81,#4f46e5);border-radius:26px;padding:48px 30px;text-align:center;color:#fff;margin:20px 0}
+.ctaband h2{font-size:clamp(1.5rem,3.5vw,2.1rem);font-weight:900;margin-bottom:10px}
+.ctaband p{opacity:.85;margin-bottom:22px;font-size:.95rem}
+.ctaband a{background:#fff;color:var(--indigo);border-radius:12px;padding:13px 30px;font-weight:800;text-decoration:none}
+footer{background:var(--ink);color:#9ca3af;padding:44px 0 22px;margin-top:40px}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:28px}
+footer h4{color:#fff;font-size:.95rem;margin-bottom:12px}
+footer a{color:#9ca3af;text-decoration:none;display:block;font-size:.86rem;margin-bottom:7px}
+.demo{border-top:1px solid rgba(255,255,255,.12);margin-top:28px;padding-top:16px;text-align:center;font-size:.75rem;opacity:.6}
+@media(max-width:880px){
+  .hero .wrap{grid-template-columns:1fr}
+  .links a{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="logo" href="#"><span class="sq"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span data-ar="مدى" data-en="Mada">مدى</span></a>
+  <div class="links">
+    <a href="#features" data-ar="المميزات" data-en="Features">المميزات</a>
+    <a href="#pricing" data-ar="الأسعار" data-en="Pricing">الأسعار</a>
+    <a href="#" data-ar="المدونة" data-en="Blog">المدونة</a>
+    <button class="langbtn" id="langbtn">EN</button>
+    <a class="cta-nav" href="#pricing" data-ar="ابدأ مجاناً" data-en="Start free">ابدأ مجاناً</a>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <span class="badge" data-ar="منصة تحليلات للفرق الصغيرة" data-en="Analytics for small teams">منصة تحليلات للفرق الصغيرة</span>
+    <h1 data-ar="حوّل أرقامك المبعثرة إلى قرارات واضحة" data-en="Turn scattered numbers into clear decisions">حوّل أرقامك المبعثرة إلى قرارات واضحة</h1>
+    <p class="sub" data-ar="مدى بيربط مبيعاتك وتسويقك ودعمك الفني في لوحة واحدة، ويطلعلك الاتجاهات المهمة من غير ما تكون محلل بيانات." data-en="Mada connects your sales, marketing and support into one dashboard and surfaces what matters — no data analyst required.">مدى بيربط مبيعاتك وتسويقك ودعمك الفني في لوحة واحدة، ويطلعلك الاتجاهات المهمة من غير ما تكون محلل بيانات.</p>
+    <div class="hero-btns">
+      <a class="btn-primary" href="#pricing" data-ar="جرّب مجاناً 14 يوم" data-en="Try free for 14 days">جرّب مجاناً 14 يوم</a>
+      <a class="btn-ghost" href="#features" data-ar="شوف إزاي بيشتغل ←" data-en="See how it works →">شوف إزاي بيشتغل ←</a>
+    </div>
+    <p class="small" data-ar="بدون بطاقة ائتمانية · إلغاء في أي وقت" data-en="No credit card · Cancel anytime">بدون بطاقة ائتمانية · إلغاء في أي وقت</p>
+  </div>
+  <div class="dash" aria-hidden="true">
+    <div class="top"><i></i><i></i><i></i><span data-ar="لوحة مدى — نظرة عامة" data-en="Mada dashboard — overview">لوحة مدى — نظرة عامة</span></div>
+    <div class="body">
+      <div class="kpi"><small data-ar="المبيعات" data-en="Sales">المبيعات</small><b>82.4K</b> <em>+12%</em></div>
+      <div class="kpi"><small data-ar="زيارات" data-en="Visits">زيارات</small><b>31.7K</b> <em>+8%</em></div>
+      <div class="kpi"><small data-ar="تحويل" data-en="Conversion">تحويل</small><b>4.2%</b> <em>+0.6</em></div>
+      <div class="chartbox"><small data-ar="الإيراد الأسبوعي" data-en="Weekly revenue">الإيراد الأسبوعي</small><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    </div>
+  </div>
+</div></header>
+
+<div class="logos"><div class="wrap">
+  <p data-ar="فرق بتعتمد على مدى كل يوم" data-en="Teams rely on Mada every day">فرق بتعتمد على مدى كل يوم</p>
+  <div class="row"><span data-ar="شركة أفق" data-en="Ofoq Co.">شركة أفق</span><span data-ar="استوديو براح" data-en="Birah Studio">استوديو براح</span><span data-ar="تِك نواة" data-en="Nawah Tech">تِك نواة</span><span data-ar="مؤسسة سهم" data-en="Sahm Org.">مؤسسة سهم</span><span data-ar="متاجر ريف" data-en="Reef Stores">متاجر ريف</span></div>
+</div></div>
+
+<section id="features"><div class="wrap">
+  <div class="sec-head">
+    <h2 data-ar="كل اللي محتاجه، ولا حاجة زيادة" data-en="Everything you need, nothing you don't">كل اللي محتاجه، ولا حاجة زيادة</h2>
+    <p data-ar="صممناها للفرق اللي عايزة تجاوب بسرعة، مش تقعد تبني تقارير." data-en="Built for teams that want quick answers, not report-building marathons.">صممناها للفرق اللي عايزة تجاوب بسرعة، مش تقعد تبني تقارير.</p>
+  </div>
+  <div class="feats">
+    <div class="ft"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></div><h3 data-ar="ربط في دقائق" data-en="Connected in minutes">ربط في دقائق</h3><p data-ar="أكثر من 40 تكامل جاهز: متجرك، إعلاناتك، وبريدك." data-en="Over 40 ready integrations: your store, ads, and email.">أكثر من 40 تكامل جاهز: متجرك، إعلاناتك، وبريدك.</p></div>
+    <div class="ft"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3 data-ar="لوحات جاهزة" data-en="Ready dashboards">لوحات جاهزة</h3><p data-ar="قوالب مصممة لكل فريق: مبيعات، تسويق، ودعم." data-en="Templates designed for each team: sales, marketing, support.">قوالب مصممة لكل فريق: مبيعات، تسويق، ودعم.</p></div>
+    <div class="ft"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0-4 10c.8.8 1 1.7 1 3h6c0-1.3.2-2.2 1-3a6 6 0 0 0-4-10z"/><path d="M10 20h4"/></svg></div><h3 data-ar="تنبيهات ذكية" data-en="Smart alerts">تنبيهات ذكية</h3><p data-ar="يعلمك لما رقم مهم يتحرك، قبل ما تسأل." data-en="It flags when an important number moves, before you ask.">يعلمك لما رقم مهم يتحرك، قبل ما تسأل.</p></div>
+    <div class="ft"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c1-3.5 3.2-5 6-5s5 1.5 6 5"/><path d="M16 8.5a3.5 3.5 0 0 1 0-1M17 15c2 .6 3.4 2 4 5"/></svg></div><h3 data-ar="صلاحيات للفريق" data-en="Team permissions">صلاحيات للفريق</h3><p data-ar="كل واحد يشوف اللي يخصه، ومديرك يشوف الصورة كاملة." data-en="Everyone sees what concerns them; your manager sees it all.">كل واحد يشوف اللي يخصه، ومديرك يشوف الصورة كاملة.</p></div>
+    <div class="ft"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div><h3 data-ar="عربي وإنجليزي" data-en="Arabic & English">عربي وإنجليزي</h3><p data-ar="واجهة كاملة باللغتين مع دعم كامل للاتجاهين." data-en="A full interface in both languages with proper RTL support.">واجهة كاملة باللغتين مع دعم كامل للاتجاهين.</p></div>
+    <div class="ft"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><h3 data-ar="خصوصية أولاً" data-en="Privacy first">خصوصية أولاً</h3><p data-ar="بياناتك مشفرة، وملكك وحدك، وتقدر تصدرها في أي وقت." data-en="Your data is encrypted, yours alone, and exportable anytime.">بياناتك مشفرة، وملكك وحدك، وتقدر تصدرها في أي وقت.</p></div>
+  </div>
+</div></section>
+
+<section id="pricing"><div class="wrap">
+  <div class="sec-head">
+    <h2 data-ar="أسعار بسيطة وواضحة" data-en="Simple, clear pricing">أسعار بسيطة وواضحة</h2>
+    <p data-ar="ابدأ مجاناً وكبّر لما تكبر." data-en="Start free and scale when you do.">ابدأ مجاناً وكبّر لما تكبر.</p>
+  </div>
+  <div class="pricing">
+    <div class="plan">
+      <h3 data-ar="أساسي" data-en="Starter">أساسي</h3>
+      <div class="amount">$0<small data-ar="/شهرياً" data-en="/mo">/شهرياً</small></div>
+      <ul>
+        <li data-ar="مستخدم واحد" data-en="One user">مستخدم واحد</li>
+        <li data-ar="لوحة واحدة" data-en="One dashboard">لوحة واحدة</li>
+        <li data-ar="3 تكاملات" data-en="3 integrations">3 تكاملات</li>
+      </ul>
+      <a class="pbtn" href="#" data-ar="ابدأ مجاناً" data-en="Start free">ابدأ مجاناً</a>
+    </div>
+    <div class="plan hot">
+      <span class="flag" data-ar="الأكثر اختياراً" data-en="Most popular">الأكثر اختياراً</span>
+      <h3 data-ar="احترافي" data-en="Pro">احترافي</h3>
+      <div class="amount">$29<small data-ar="/شهرياً" data-en="/mo">/شهرياً</small></div>
+      <ul>
+        <li data-ar="حتى 10 مستخدمين" data-en="Up to 10 users">حتى 10 مستخدمين</li>
+        <li data-ar="لوحات غير محدودة" data-en="Unlimited dashboards">لوحات غير محدودة</li>
+        <li data-ar="كل التكاملات والتنبيهات" data-en="All integrations and alerts">كل التكاملات والتنبيهات</li>
+        <li data-ar="دعم بالعربي" data-en="Arabic support">دعم بالعربي</li>
+      </ul>
+      <a class="pbtn" href="#" data-ar="جرّب 14 يوم مجاناً" data-en="Try 14 days free">جرّب 14 يوم مجاناً</a>
+    </div>
+    <div class="plan">
+      <h3 data-ar="مؤسسات" data-en="Enterprise">مؤسسات</h3>
+      <div class="amount" data-ar="حسب الاحتياج" data-en="Custom">حسب الاحتياج</div>
+      <ul>
+        <li data-ar="استضافة خاصة" data-en="Private hosting">استضافة خاصة</li>
+        <li data-ar="صلاحيات متقدمة" data-en="Advanced permissions">صلاحيات متقدمة</li>
+        <li data-ar="مدير حساب مخصص" data-en="Dedicated account manager">مدير حساب مخصص</li>
+      </ul>
+      <a class="pbtn" href="#" data-ar="تواصل معنا" data-en="Contact us">تواصل معنا</a>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="ctaband">
+    <h2 data-ar="قرارك الجاي أسرع مما تتخيل" data-en="Your next decision is closer than you think">قرارك الجاي أسرع مما تتخيل</h2>
+    <p data-ar="اربط أول مصدر بيانات في 5 دقائق، وشوف لوحتك الأولى النهاردة." data-en="Connect your first data source in 5 minutes and see your first dashboard today.">اربط أول مصدر بيانات في 5 دقائق، وشوف لوحتك الأولى النهاردة.</p>
+    <a href="#" data-ar="ابدأ تجربتك المجانية" data-en="Start your free trial">ابدأ تجربتك المجانية</a>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div><h4 data-ar="مدى" data-en="Mada">مدى</h4><a href="#" data-ar="منصة تحليلات عربية للفرق الصغيرة." data-en="An Arabic-first analytics platform for small teams.">منصة تحليلات عربية للفرق الصغيرة.</a></div>
+  <div><h4 data-ar="المنتج" data-en="Product">المنتج</h4><a href="#" data-ar="المميزات" data-en="Features">المميزات</a><a href="#" data-ar="الأسعار" data-en="Pricing">الأسعار</a><a href="#" data-ar="التكاملات" data-en="Integrations">التكاملات</a></div>
+  <div><h4 data-ar="الشركة" data-en="Company">الشركة</h4><a href="#" data-ar="من نحن" data-en="About">من نحن</a><a href="#" data-ar="المدونة" data-en="Blog">المدونة</a><a href="#" data-ar="وظائف" data-en="Careers">وظائف</a></div>
+  <div><h4 data-ar="قانوني" data-en="Legal">قانوني</h4><a href="#" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a><a href="#" data-ar="الشروط" data-en="Terms">الشروط</a></div>
+</div>
+<div class="demo" data-ar="صفحة هبوط تجريبية — المنتج والأسعار والشركات افتراضية" data-en="Sample landing page — the product, prices and companies are fictional">صفحة هبوط تجريبية — المنتج والأسعار والشركات افتراضية</div>
+</footer>
+
+<script>
+(function(){
+  var btn=document.getElementById('langbtn');
+  function setLang(l){
+    document.documentElement.lang=l;
+    document.documentElement.dir=(l==='ar'?'rtl':'ltr');
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      var v=(l==='en')?el.getAttribute('data-en'):el.getAttribute('data-ar');
+      if(v!==null){
+        if(/<[a-z]/.test(v)){el.innerHTML=v;}else{el.textContent=v;}
+      }
+    });
+    var t=document.querySelector('title');
+    t.textContent=(l==='en')?t.getAttribute('data-en'):t.getAttribute('data-ar');
+    btn.textContent=(l==='ar')?'EN':'عربي';
+  }
+  window.__setLang=setLang;
+  btn.addEventListener('click',function(){setLang(document.documentElement.lang==='ar'?'en':'ar');});
+  var q=new URLSearchParams(location.search).get('lang');
+  setLang(q==='en'?'en':'ar');
+})();
+</script>
+</body>
+</html>
